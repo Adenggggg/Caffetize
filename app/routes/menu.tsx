@@ -1,136 +1,168 @@
-import { Link } from "react-router";
-import { Search, Plus, Leaf } from "lucide-react";
-import { Button } from "~/components/ui/button";
-import { Badge } from "~/components/ui/badge";
-import { Card } from "~/components/ui/card";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router";
+import { Search, X, Check, SearchX } from "lucide-react";
 import { Input } from "~/components/ui/input";
+import { Button } from "~/components/ui/button";
+import { ProductCard } from "~/components/product-card";
+import { CATEGORIES, DIETS, MENU, type Category, type Diet } from "~/lib/menu";
+import { cn } from "~/lib/utils";
 
-const CATEGORIES = [
-  "Espresso",
-  "Brewed Coffee",
-  "Loose Leaf Tea",
-  "Artisan Pastries",
-  "Whole Bean",
-];
-
-const FILTERS = ["Oat Milk Friendly", "Decaf Available", "Vegan Options"];
-
-const ITEMS = [
-  {
-    slug: "cortado",
-    name: "Cortado",
-    price: "$4.50",
-    tag: "House Blend",
-    desc: "Equal parts espresso and steamed milk, creating a balanced, silky cup.",
-    img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500&q=80",
-  },
-  {
-    slug: "ethiopia-yirgacheffe",
-    name: "Ethiopia Yirgacheffe",
-    price: "$6.00",
-    tag: "Single Origin",
-    desc: "Bright acidity with floral notes and a distinct blueberry finish.",
-    img: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&q=80",
-  },
-  {
-    slug: "classic-cappuccino",
-    name: "Classic Cappuccino",
-    price: "$5.00",
-    tag: null,
-    desc: "A traditional 6oz cappuccino with a deep espresso base.",
-    img: "https://images.unsplash.com/photo-1534778101976-62847782c213?w=500&q=80",
-  },
-  {
-    slug: "iced-oat-latte",
-    name: "Iced Oat Latte",
-    price: "$5.50",
-    tag: null,
-    desc: "Double shot of our seasonal blend over ice, topped with oat milk.",
-    img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&q=80",
-  },
-];
+export function meta() {
+  return [{ title: "Menu — Caffetize" }];
+}
 
 export default function Menu() {
+  const [params, setParams] = useSearchParams();
+  const category = (params.get("category") as Category | null) ?? "all";
+  const q = params.get("q") ?? "";
+  const diets = (params.get("diet")?.split(",").filter(Boolean) ?? []) as Diet[];
+
+  const update = (key: string, value: string | null) => {
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true, preventScrollReset: true }
+    );
+  };
+
+  const toggleDiet = (d: Diet) => {
+    const next = diets.includes(d) ? diets.filter((x) => x !== d) : [...diets, d];
+    update("diet", next.join(",") || null);
+  };
+
+  const results = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return MENU.filter(
+      (i) =>
+        (category === "all" || i.category === category) &&
+        diets.every((d) => i.diet.includes(d)) &&
+        (!needle || `${i.name} ${i.desc} ${i.tag ?? ""}`.toLowerCase().includes(needle))
+    );
+  }, [category, q, diets.join(",")]);
+
+  const current = CATEGORIES.find((c) => c.id === category);
+  const hasFilters = q || diets.length > 0 || category !== "all";
+
+  const tabs = [{ id: "all", label: "All" }, ...CATEGORIES] as const;
+
   return (
-    <div className="px-6 md:px-10 py-10 max-w-6xl mx-auto grid md:grid-cols-[220px_1fr] gap-10">
-      <aside>
-        <h3 className="text-xs tracking-widest uppercase text-muted-foreground mb-3">
-          Categories
-        </h3>
-        <nav className="flex flex-col gap-1 mb-8">
-          {CATEGORIES.map((cat, i) => (
-            <button
-              key={cat}
-              className={`text-left px-3 py-2 rounded-md text-sm ${
-                i === 0 ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted/60"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </nav>
-
-        <div className="rounded-xl bg-muted p-4">
-          <div className="flex items-center gap-2 text-xs tracking-widest uppercase text-muted-foreground mb-2">
-            <Leaf className="w-3.5 h-3.5" /> Our Philosophy
-          </div>
-          <p className="text-sm text-muted-foreground italic leading-6">
-            Every bean is ethically sourced and roasted in small batches to
-            preserve its unique terroir.
-          </p>
-        </div>
-      </aside>
-
-      <div>
-        <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between mb-6">
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search the menu..." className="pl-9" />
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {FILTERS.map((f, i) => (
-              <Badge key={f} variant={i === 0 ? "dark" : "default"} className="cursor-pointer">
-                {f}
-              </Badge>
-            ))}
-          </div>
-        </div>
-
-        <h1 className="font-display text-3xl font-semibold mb-1">Espresso Bar</h1>
-        <p className="text-muted-foreground text-sm mb-8 max-w-xl">
-          Our signature blends and single-origin offerings, meticulously
-          extracted for the perfect balance of crema and body.
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <header className="mb-8">
+        <h1 className="mb-2 font-display text-4xl font-semibold sm:text-5xl">
+          {current?.label ?? "Our menu"}
+        </h1>
+        <p className="max-w-xl text-muted-foreground">
+          {current?.blurb ?? "Everything we brew and bake, made fresh every day. Tap any item to customize it."}
         </p>
+      </header>
 
-        <div className="grid sm:grid-cols-2 gap-5">
-          {ITEMS.map((item) => (
-            <Card key={item.slug} className="overflow-hidden">
-              <Link to={`/menu/${item.slug}`}>
-                <div className="relative h-40">
-                  <img src={item.img} alt={item.name} className="w-full h-full object-cover" />
-                  {item.tag && (
-                    <Badge className="absolute top-3 left-3 bg-white/90 text-ink">{item.tag}</Badge>
+      {/* Controls */}
+      <div className="sticky top-16 z-30 -mx-4 mb-8 space-y-3 border-b border-border bg-cream/90 px-4 py-3 backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border sm:bg-white/80 sm:p-4">
+        <div role="tablist" aria-label="Categories" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
+          {tabs.map((t) => {
+            const active = category === t.id;
+            return (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={active}
+                onClick={() => update("category", t.id === "all" ? null : t.id)}
+                className={cn(
+                  "shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active
+                    ? "bg-espresso text-cream"
+                    : "text-espresso/75 hover:bg-caramel-light hover:text-caramel-dark"
+                )}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe" aria-hidden />
+            <label htmlFor="menu-search" className="sr-only">Search the menu</label>
+            <Input
+              id="menu-search"
+              type="search"
+              placeholder="Search drinks, pastries…"
+              value={q}
+              onChange={(e) => update("q", e.target.value || null)}
+              className="pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {q && (
+              <button
+                onClick={() => update("q", null)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-taupe hover:bg-muted hover:text-ink"
+                aria-label="Clear search"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="no-scrollbar flex gap-2 overflow-x-auto" aria-label="Dietary filters">
+            {DIETS.map((d) => {
+              const on = diets.includes(d.id);
+              return (
+                <button
+                  key={d.id}
+                  aria-pressed={on}
+                  onClick={() => toggleDiet(d.id)}
+                  className={cn(
+                    "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    on
+                      ? "border-sage bg-sage text-white"
+                      : "border-input bg-white text-espresso hover:border-sage hover:text-sage"
                   )}
-                </div>
-              </Link>
-              <div className="p-5">
-                <div className="flex justify-between items-baseline mb-1">
-                  <Link to={`/menu/${item.slug}`}>
-                    <h3 className="font-display text-lg font-semibold hover:underline">
-                      {item.name}
-                    </h3>
-                  </Link>
-                  <span className="text-sm font-medium">{item.price}</span>
-                </div>
-                <p className="text-sm text-muted-foreground mb-4">{item.desc}</p>
-                <Button variant="outline" size="sm" className="w-full">
-                  <Plus className="w-3.5 h-3.5" /> Add to Order
-                </Button>
-              </div>
-            </Card>
-          ))}
+                >
+                  {on && <Check className="h-3.5 w-3.5" aria-hidden />}
+                  {d.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
+
+      <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
+        {results.length} {results.length === 1 ? "item" : "items"}
+        {hasFilters && (
+          <>
+            {" · "}
+            <button onClick={() => setParams({}, { replace: true })} className="font-semibold text-caramel-dark hover:underline">
+              Clear all filters
+            </button>
+          </>
+        )}
+      </p>
+
+      {results.length > 0 ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {results.map((item) => (
+            <ProductCard key={item.slug} item={item} />
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center rounded-3xl border border-dashed border-input bg-white/60 px-6 py-16 text-center">
+          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-caramel-light text-caramel">
+            <SearchX className="h-6 w-6" />
+          </span>
+          <h2 className="mb-1 font-display text-xl font-semibold">Nothing matches that</h2>
+          <p className="mb-5 max-w-sm text-sm text-muted-foreground">
+            Try a different search or remove a filter — there's plenty more on the menu.
+          </p>
+          <Button variant="outline" onClick={() => setParams({}, { replace: true })}>
+            Show everything
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

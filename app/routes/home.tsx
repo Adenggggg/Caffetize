@@ -1,139 +1,182 @@
 import { Link } from "react-router";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Clock, Leaf, Gift, Star, Plus } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Badge } from "~/components/ui/badge";
-import { Card } from "~/components/ui/card";
+import { ProductCard, defaultOptions } from "~/components/product-card";
+import { SmartImage } from "~/components/smart-image";
+import { useCart } from "~/lib/cart";
+import { toast } from "~/lib/toast";
+import { CATEGORIES, CRAFT_IMG, HERO_IMG, MENU, formatPrice, getItem } from "~/lib/menu";
 
-const FEATURED = [
-  {
-    slug: "artisanal-cortado",
-    name: "Artisanal Cortado",
-    price: "$4.50",
-    tag: "Hot",
-    desc: "Equal parts rich espresso and steamed milk for a balanced, velvety texture.",
-    img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=600&q=80",
-  },
-  {
-    slug: "kyoto-cold-brew",
-    name: "Kyoto Cold Brew",
-    price: "$5.00",
-    tag: "Iced",
-    desc: "Slow-steeped over 18 hours for an incredibly smooth, low-acidity profile with notes of chocolate.",
-    img: "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=600&q=80",
-  },
-  {
-    slug: "ethiopian-yirgacheffe",
-    name: "Ethiopian Yirgacheffe",
-    price: "$6.00",
-    tag: "Single Origin",
-    desc: "Bright and floral with distinct notes of bergamot and jasmine. Brewed fresh via V60.",
-    img: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80",
-  },
+export function meta() {
+  return [
+    { title: "Caffetize — Artisan Coffee" },
+    { name: "description", content: "Small-batch coffee, ready for pickup in minutes." },
+  ];
+}
+
+const PERKS = [
+  { Icon: Clock, title: "Ready in ~5 min", text: "Order ahead and skip the line." },
+  { Icon: Leaf, title: "Ethically sourced", text: "Direct trade with farms we know." },
+  { Icon: Gift, title: "Earn rewards", text: "Every 10th drink is on us." },
 ];
 
+const PICK_PRICE = 140;
+
 export default function Home() {
+  const featured = MENU.filter((i) => i.popular).slice(0, 4);
+  const pick = getItem("barako-muscovado-latte")!;
+  const add = useCart((s) => s.add);
+
+  const addPick = () => {
+    add({ slug: pick.slug, name: pick.name, img: pick.img, unitPrice: PICK_PRICE, options: defaultOptions(pick) });
+    toast({ title: `${pick.name} added`, action: { label: "View order", href: "/checkout" } });
+  };
+
   return (
     <div>
-      <section className="relative h-[420px] flex items-end px-6 md:px-10 pb-12 overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80"
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-ink/50" />
-        <div className="relative max-w-xl text-cream">
-          <h1 className="font-display text-4xl md:text-5xl font-semibold mb-3">
-            Ready for your morning brew?
-          </h1>
-          <p className="text-cream/85 mb-6">
-            Experience the tactile joy of slow coffee. Masterfully roasted beans,
-            brewed with intention just for you.
-          </p>
-          <Button asChild size="lg" className="bg-cream text-ink hover:bg-white">
-            <Link to="/menu">
-              Order Now <ArrowRight className="w-4 h-4" />
-            </Link>
-          </Button>
+      {/* Hero */}
+      <section className="px-4 pt-4 sm:px-6">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-espresso">
+          <img
+            src={HERO_IMG}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover opacity-60"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/60 to-transparent" />
+          <div className="relative max-w-xl px-6 py-16 sm:px-12 sm:py-24 text-cream animate-fade-up">
+            <Badge variant="butter" className="mb-5">
+              <Star className="h-3 w-3 fill-current" aria-hidden /> 4.9 from 2,000+ suki
+            </Badge>
+            <h1 className="mb-4 font-display text-4xl font-semibold leading-tight sm:text-6xl">
+              Kape muna?
+              <br />
+              <span className="italic text-butter">We'll have it ready.</span>
+            </h1>
+            <p className="mb-8 max-w-md text-base text-cream/85 sm:text-lg">
+              Proudly Pinoy coffee — Batangas Barako, Benguet and Sagada
+              Arabica — roasted in small batches. Order ahead and skip the line.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link to="/menu">
+                  Start your order <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="ghost" className="text-cream hover:bg-white/10">
+                <Link to="/#visit">Find us</Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="px-6 md:px-10 py-14 max-w-6xl mx-auto">
-        <div className="flex items-end justify-between mb-6">
-          <div>
-            <h2 className="font-display text-3xl font-semibold mb-1">Featured Brews</h2>
-            <p className="text-muted-foreground text-sm">Curated selections to start your day.</p>
+      {/* Perks */}
+      <section className="mx-auto grid max-w-6xl gap-3 px-4 py-8 sm:grid-cols-3 sm:px-6">
+        {PERKS.map(({ Icon, title, text }) => (
+          <div key={title} className="flex items-center gap-4 rounded-2xl bg-white p-4 border border-border">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sage-light text-sage">
+              <Icon className="h-5 w-5" aria-hidden />
+            </span>
+            <div>
+              <p className="font-semibold">{title}</p>
+              <p className="text-sm text-muted-foreground">{text}</p>
+            </div>
           </div>
-          <Link to="/menu" className="text-sm text-ink/70 hover:text-ink flex items-center gap-1">
-            View full menu <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
+        ))}
+      </section>
 
-        <div className="grid md:grid-cols-3 gap-5">
-          {FEATURED.map((item) => (
-            <Card key={item.slug} className="overflow-hidden">
-              <div className="relative h-44">
-                <img src={item.img} alt={item.name} className="w-full h-full object-cover" />
-                <Badge className="absolute top-3 right-3 bg-white/90 text-ink">{item.tag}</Badge>
-              </div>
-              <div className="p-5">
-                <div className="flex justify-between items-baseline mb-1">
-                  <h3 className="font-display text-lg font-semibold">{item.name}</h3>
-                  <span className="text-sm font-medium">{item.price}</span>
-                </div>
-                <p className="text-sm text-muted-foreground mb-4">{item.desc}</p>
-                <Button variant="outline" size="sm" className="w-full">
-                  <Plus className="w-3.5 h-3.5" /> Add to Order
-                </Button>
-              </div>
-            </Card>
+      {/* Browse by category */}
+      <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6" aria-labelledby="browse">
+        <h2 id="browse" className="sr-only">Browse by category</h2>
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+          {CATEGORIES.map((c) => (
+            <Link
+              key={c.id}
+              to={`/menu?category=${c.id}`}
+              className="shrink-0 rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-espresso transition-colors hover:border-caramel hover:bg-caramel-light hover:text-caramel-dark"
+            >
+              {c.label}
+            </Link>
           ))}
         </div>
       </section>
 
-      <section className="px-6 md:px-10 py-14 max-w-6xl mx-auto grid md:grid-cols-2 gap-10 items-center">
-        <div>
-          <p className="text-xs tracking-widest text-muted-foreground uppercase mb-2">
-            The Process
-          </p>
-          <h2 className="font-display text-3xl font-semibold mb-4">Our Craft</h2>
-          <p className="text-muted-foreground mb-4">
-            We believe in the slow coffee movement. Every bean is sourced ethically,
-            roasted meticulously in small batches, and brewed with precision. We
-            invite you to slow down, savor the aroma, and experience the tactile
-            joy of a truly intentional cup.
-          </p>
-          <Link to="/story" className="text-sm underline underline-offset-4">
-            Read our full story
-          </Link>
+      {/* Featured */}
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p className="mb-1 text-xs font-bold uppercase tracking-widest text-caramel">Most loved</p>
+            <h2 className="font-display text-3xl font-semibold sm:text-4xl">Today's favourites</h2>
+          </div>
+          <Button asChild variant="link" className="hidden sm:inline-flex">
+            <Link to="/menu">
+              See full menu <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
         </div>
-        <img
-          src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=800&q=80"
-          alt="Coffee beans"
-          className="rounded-xl w-full h-72 object-cover"
-        />
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {featured.map((item) => (
+            <ProductCard key={item.slug} item={item} />
+          ))}
+        </div>
+
+        <Button asChild variant="outline" className="mt-6 w-full sm:hidden">
+          <Link to="/menu">See full menu</Link>
+        </Button>
       </section>
 
-      <section className="grid md:grid-cols-2 max-w-6xl mx-auto mb-14 rounded-xl overflow-hidden border border-border">
-        <img
-          src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=800&q=80"
-          alt="Barista"
-          className="h-72 md:h-full w-full object-cover"
-        />
-        <div className="p-8 bg-white flex flex-col justify-center">
-          <Badge variant="accent" className="w-fit mb-3">Barista's Pick</Badge>
-          <h3 className="font-display text-2xl font-semibold mb-2">Honey Oat Latte</h3>
-          <p className="text-muted-foreground text-sm mb-5">
-            My go-to comfort drink. We use a locally sourced wildflower honey
-            that perfectly complements the nutty profile of our house espresso,
-            smoothed out with creamy oat milk. It's subtle, sweet, and feels
-            like a warm hug.
-          </p>
-          <div className="flex items-center gap-3">
-            <Button>Try It Now</Button>
-            <span className="text-muted-foreground line-through text-sm">$6.50</span>
-            <span className="font-semibold">$5.50</span>
+      {/* Barista's pick */}
+      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <div className="grid overflow-hidden rounded-3xl bg-caramel-light md:grid-cols-2">
+          <SmartImage src={pick.img} alt={pick.name} className="h-72 md:h-full md:min-h-96" />
+          <div className="flex flex-col justify-center p-8 sm:p-12">
+            <Badge variant="caramel" className="mb-4 w-fit bg-white">Barista's pick · this week</Badge>
+            <h2 className="mb-3 font-display text-3xl font-semibold">{pick.name}</h2>
+            <p className="mb-6 text-espresso/80 leading-relaxed">
+              “Barako is strong, but with fresh milk and Negros muscovado it turns
+              smooth and caramelly. It tastes like the kape at lola's house — just
+              a little fancier.”
+              <span className="mt-2 block text-sm font-semibold text-caramel-dark">— Bea, head barista</span>
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Button onClick={addPick} size="lg">
+                <Plus className="h-4 w-4" /> Add for {formatPrice(PICK_PRICE)}
+              </Button>
+              <span className="text-sm text-muted-foreground">
+                <span className="line-through">{formatPrice(pick.price)}</span> · Save {formatPrice(pick.price - PICK_PRICE)} this week
+              </span>
+            </div>
           </div>
         </div>
+      </section>
+
+      {/* Story */}
+      <section id="story" className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-2">
+        <div>
+          <p className="mb-1 text-xs font-bold uppercase tracking-widest text-sage">Our story</p>
+          <h2 className="mb-4 font-display text-3xl font-semibold sm:text-4xl">Kapeng Pinoy, done right.</h2>
+          <p className="mb-4 text-muted-foreground leading-relaxed">
+            We started Caffetize in a 6-seat corner shop in Maginhawa with one
+            goal: show off how good Philippine coffee can be. We buy directly from
+            farmers in Batangas, Benguet and Sagada, roast in small batches every
+            week, and pay fair prices for every kilo.
+          </p>
+          <ul className="mb-6 grid grid-cols-3 gap-4 text-center">
+            {[
+              ["12", "partner farms"],
+              ["100%", "local beans"],
+              ["2016", "brewing since"],
+            ].map(([n, l]) => (
+              <li key={l} className="rounded-2xl bg-white border border-border px-2 py-4">
+                <p className="font-display text-2xl font-semibold text-caramel">{n}</p>
+                <p className="text-xs text-muted-foreground">{l}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <SmartImage src={CRAFT_IMG} alt="Freshly roasted coffee beans" className="h-72 rounded-3xl md:h-96" />
       </section>
     </div>
   );

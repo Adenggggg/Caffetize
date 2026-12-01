@@ -1,13 +1,19 @@
+import { useEffect } from "react";
 import {
   Links,
   Meta,
   Outlet,
   Scripts,
   ScrollRestoration,
+  isRouteErrorResponse,
+  Link,
 } from "react-router";
 import type { Route } from "./+types/root";
 import { SiteHeader } from "~/components/site-header";
 import { SiteFooter } from "~/components/site-footer";
+import { Toaster } from "~/components/toaster";
+import { Button } from "~/components/ui/button";
+import { useCart } from "~/lib/cart";
 import "./app.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -16,17 +22,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#FBF7F2" />
         <title>Caffetize — Artisan Coffee</title>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
         <Meta />
         <Links />
       </head>
       <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-espresso focus:px-4 focus:py-2 focus:text-cream"
+        >
+          Skip to content
+        </a>
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -35,26 +48,45 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
+function Shell({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    // Cart is persisted to localStorage; load it after hydration to avoid SSR mismatches.
+    useCart.persist.rehydrate();
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="flex-1">
-        <Outlet />
+      <main id="main" className="flex-1">
+        {children}
       </main>
       <SiteFooter />
+      <Toaster />
     </div>
   );
 }
 
-export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+export default function App() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <main className="flex-1 flex items-center justify-center p-10">
-        <p className="text-muted-foreground">Something went wrong.</p>
-      </main>
-      <SiteFooter />
-    </div>
+    <Shell>
+      <Outlet />
+    </Shell>
+  );
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const message = isRouteErrorResponse(error)
+    ? `${error.status} — ${error.statusText || "Something went wrong"}`
+    : "Something went wrong on our end.";
+  return (
+    <Shell>
+      <div className="flex flex-col items-center justify-center gap-4 px-6 py-28 text-center">
+        <h1 className="font-display text-3xl font-semibold">Oops, a spill.</h1>
+        <p className="text-muted-foreground">{message}</p>
+        <Button asChild>
+          <Link to="/">Back to home</Link>
+        </Button>
+      </div>
+    </Shell>
   );
 }

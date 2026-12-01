@@ -1,52 +1,108 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  /* Caffetize brand palette */
-  --color-cream: #F7F3EA;
-  --color-cream-2: #EFEAE0;
-  --color-ink: #241812;
-  --color-clay: #3A2A1E;
-  --color-taupe: #8A7B6C;
-  --color-olive: #5C6B41;
-  --color-olive-light: #E9EEDD;
+  /* Caffetize palette — espresso, caramel, sage, butter on warm cream */
+  --color-cream: #FBF7F2;
+  --color-cream-2: #F4ECE2;
+  --color-latte: #E8D9C7;
+  --color-ink: #2B1D16;
+  --color-espresso: #3D2A20;
+  --color-taupe: #7A6A5E;
+  --color-caramel: #B5561F;
+  --color-caramel-dark: #96461A;
+  --color-caramel-light: #FBE9DC;
+  --color-sage: #4F6B4B;
+  --color-sage-light: #E4EDE1;
+  --color-butter: #F4C96B;
+  --color-butter-light: #FDF3DC;
+
+  --animate-toast-in: toast-in 0.25s ease-out;
+  --animate-fade-up: fade-up 0.4s ease-out both;
 }
 
-/* shadcn/ui semantic tokens, mapped onto the brand palette */
+/* shadcn/ui semantic tokens, mapped onto the palette */
 :root {
   --background: var(--color-cream);
   --foreground: var(--color-ink);
   --card: #FFFFFF;
   --card-foreground: var(--color-ink);
-  --primary: var(--color-clay);
-  --primary-foreground: var(--color-cream);
+  --primary: var(--color-caramel);
+  --primary-foreground: #FFFFFF;
   --secondary: #FFFFFF;
   --secondary-foreground: var(--color-ink);
   --muted: var(--color-cream-2);
   --muted-foreground: var(--color-taupe);
-  --accent: var(--color-olive-light);
-  --accent-foreground: var(--color-olive);
-  --border: rgb(0 0 0 / 0.08);
-  --input: rgb(0 0 0 / 0.1);
-  --ring: var(--color-clay);
-  --radius: 0.5rem;
+  --accent: var(--color-sage-light);
+  --accent-foreground: var(--color-sage);
+  --border: rgb(61 42 32 / 0.1);
+  --input: rgb(61 42 32 / 0.18);
+  --ring: var(--color-caramel);
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, .font-display {
   font-family: var(--font-serif);
+  letter-spacing: -0.01em;
 }
+
+::selection {
+  background: var(--color-butter);
+  color: var(--color-ink);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
 
 @keyframes rise {
   0% { opacity: 0; transform: translateY(6px) scaleY(0.85); }
   30% { opacity: .55; }
   70% { opacity: .35; }
   100% { opacity: 0; transform: translateY(-14px) scaleY(1.1); }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }

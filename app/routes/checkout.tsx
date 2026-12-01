@@ -1,133 +1,406 @@
-import { ChevronRight, ArrowRight, Tag, CreditCard, Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  Gift,
+  MapPin,
+  ShoppingBag,
+  Smartphone,
+  Store,
+  Coffee,
+  Wallet,
+} from "lucide-react";
 import { Button } from "~/components/ui/button";
-import { Badge } from "~/components/ui/badge";
+import { Input } from "~/components/ui/input";
+import { SmartImage } from "~/components/smart-image";
+import { QuantityStepper } from "~/components/quantity-stepper";
+import { useCart, cartCount, cartSubtotal, VAT_RATE, type CartLine } from "~/lib/cart";
+import { formatPrice } from "~/lib/menu";
+import { cn } from "~/lib/utils";
 
-const ORDER = [
-  {
-    name: "Oat Milk Cortado",
-    price: "$5.50",
-    detail: "Single Origin Espresso, Extra Hot",
-    tag: "Ethiopia Yirgacheffe",
-    img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=200&q=80",
-  },
-  {
-    name: "Almond Croissant",
-    price: "$4.75",
-    detail: "Warmed",
-    tag: null,
-    img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=200&q=80",
-  },
-  {
-    name: "House Blend Beans",
-    price: "$22.00",
-    detail: "Whole Bean, 12oz",
-    tag: "Retail",
-    img: "https://images.unsplash.com/photo-1587734195503-904fca47e0b9?w=200&q=80",
-  },
-];
+export function meta() {
+  return [{ title: "Your order — Caffetize" }];
+}
 
-export default function Checkout() {
+const PAYMENTS = [
+  { id: "gcash", label: "GCash", Icon: Smartphone },
+  { id: "maya", label: "Maya", Icon: Wallet },
+  { id: "card", label: "Credit / debit card", Icon: CreditCard },
+  { id: "cash", label: "Cash at pickup", Icon: Store },
+] as const;
+
+const REWARD_DISCOUNT = 50;
+
+function useCartHydrated() {
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    setHydrated(useCart.persist.hasHydrated());
+    return useCart.persist.onFinishHydration(() => setHydrated(true));
+  }, []);
+  return hydrated;
+}
+
+function timeSlots() {
+  const slots: string[] = [];
+  const d = new Date();
+  d.setMinutes(Math.ceil((d.getMinutes() + 20) / 15) * 15, 0, 0);
+  for (let i = 0; i < 8; i++) {
+    slots.push(d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+    d.setMinutes(d.getMinutes() + 15);
+  }
+  return slots;
+}
+
+function Section({ step, title, children }: { step: number; title: string; children: React.ReactNode }) {
   return (
-    <div className="px-6 md:px-10 py-10 max-w-6xl mx-auto grid md:grid-cols-2 gap-10">
-      <div>
-        <div className="flex items-baseline justify-between mb-6">
-          <h1 className="font-display text-4xl font-semibold">Your Order</h1>
-          <Badge>3 Items</Badge>
-        </div>
+    <section className="rounded-3xl border border-border bg-white p-5 sm:p-6">
+      <h2 className="mb-5 flex items-center gap-3 font-display text-xl font-semibold">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-caramel-light font-sans text-sm font-bold text-caramel-dark">
+          {step}
+        </span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
 
-        <div className="flex flex-col gap-4 mb-6">
-          {ORDER.map((item) => (
-            <div key={item.name} className="flex gap-4 bg-white rounded-xl border border-border p-4">
-              <img src={item.img} alt={item.name} className="w-16 h-16 rounded-lg object-cover" />
-              <div className="flex-1">
-                <div className="flex justify-between">
-                  <h3 className="font-display font-semibold">{item.name}</h3>
-                  <span className="text-sm font-medium">{item.price}</span>
-                </div>
-                <p className="text-sm text-muted-foreground">{item.detail}</p>
-                {item.tag && (
-                  <Badge className="mt-2 text-[10px] tracking-wide uppercase">{item.tag}</Badge>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+function ChoiceCard({
+  selected,
+  onSelect,
+  name,
+  children,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  name: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label
+      className={cn(
+        "flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3.5 text-sm font-medium transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+        selected ? "border-caramel bg-caramel-light/60 ring-1 ring-caramel" : "border-input hover:border-caramel/60"
+      )}
+    >
+      <input type="radio" name={name} checked={selected} onChange={onSelect} className="sr-only" />
+      <span
+        className={cn(
+          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
+          selected ? "border-caramel" : "border-input"
+        )}
+        aria-hidden
+      >
+        {selected && <span className="h-2.5 w-2.5 rounded-full bg-caramel" />}
+      </span>
+      {children}
+    </label>
+  );
+}
 
-        <div className="rounded-xl bg-muted p-5">
-          <div className="flex justify-between text-sm mb-2">
-            <span className="text-muted-foreground">Subtotal</span>
-            <span>$32.25</span>
-          </div>
-          <div className="flex justify-between text-sm mb-4">
-            <span className="text-muted-foreground">Tax</span>
-            <span>$2.90</span>
-          </div>
-          <div className="flex justify-between items-baseline border-t border-border pt-4">
-            <span className="font-display text-xl font-semibold">Total</span>
-            <span className="font-display text-2xl font-semibold">$35.15</span>
-          </div>
+function OrderLine({ line }: { line: CartLine }) {
+  const setQty = useCart((s) => s.setQty);
+  return (
+    <li className="flex gap-4 py-4 first:pt-0 last:pb-0">
+      <Link to={`/menu/${line.slug}`} className="shrink-0">
+        <SmartImage src={line.img} alt={line.name} className="h-20 w-20 rounded-2xl" />
+      </Link>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex justify-between gap-3">
+          <Link to={`/menu/${line.slug}`} className="font-semibold hover:text-caramel-dark">
+            {line.name}
+          </Link>
+          <span className="font-semibold tabular-nums">{formatPrice(line.unitPrice * line.qty)}</span>
+        </div>
+        <p className="mb-2 truncate text-sm text-muted-foreground">{line.options}</p>
+        <div className="mt-auto flex items-center justify-between">
+          <QuantityStepper
+            size="sm"
+            value={line.qty}
+            onChange={(n) => setQty(line.id, n)}
+            min={0}
+            allowRemove
+            label={`Quantity of ${line.name}`}
+          />
+          {line.qty > 1 && (
+            <span className="text-xs text-muted-foreground">{formatPrice(line.unitPrice)} each</span>
+          )}
         </div>
       </div>
+    </li>
+  );
+}
 
-      <div className="flex flex-col gap-6">
-        <div className="bg-white rounded-xl border border-border p-6">
-          <h2 className="font-display text-2xl font-semibold mb-5">Pickup Details</h2>
+export default function Checkout() {
+  const hydrated = useCartHydrated();
+  const lines = useCart((s) => s.lines);
+  const count = useCart(cartCount);
+  const subtotal = useCart(cartSubtotal);
+  const clear = useCart((s) => s.clear);
 
-          <p className="text-xs tracking-widest uppercase text-muted-foreground mb-2">Location</p>
-          <button className="w-full flex items-center justify-between border border-border rounded-md px-4 py-3 mb-6 text-left">
-            <span>
-              <span className="block font-medium">123 Roast Lane</span>
-              <span className="block text-sm text-muted-foreground">
-                Coffee District, 0.8 miles away
-              </span>
-            </span>
-            <ChevronRight className="w-4 h-4 text-muted-foreground" />
-          </button>
+  const [when, setWhen] = useState<"asap" | "later">("asap");
+  const [slot, setSlot] = useState("");
+  const [slots, setSlots] = useState<string[]>([]);
+  const [name, setName] = useState("");
+  const [payment, setPayment] = useState<(typeof PAYMENTS)[number]["id"]>("gcash");
+  const [useRewards, setUseRewards] = useState(false);
+  const [error, setError] = useState(false);
+  const [placed, setPlaced] = useState<null | { number: string; pickup: string; total: number; name: string }>(null);
 
-          <p className="text-xs tracking-widest uppercase text-muted-foreground mb-2">Time</p>
-          <div className="grid grid-cols-2 gap-3">
-            <Button size="lg" className="w-full">ASAP (10 min)</Button>
-            <Button variant="outline" size="lg" className="w-full">Schedule Later</Button>
+  // Time slots depend on the clock, so compute them on the client only.
+  useEffect(() => {
+    const s = timeSlots();
+    setSlots(s);
+    setSlot(s[0]);
+  }, []);
+
+  const discount = useRewards ? Math.min(REWARD_DISCOUNT, subtotal) : 0;
+  const total = subtotal - discount;
+  // Prices are VAT-inclusive; show the VAT portion for transparency.
+  const vat = total - total / (1 + VAT_RATE);
+
+  const placeOrder = () => {
+    if (!name.trim()) {
+      setError(true);
+      document.getElementById("order-name")?.focus();
+      return;
+    }
+    setPlaced({
+      number: String(Math.floor(100 + Math.random() * 900)),
+      pickup: when === "asap" ? "in about 10 minutes" : `at ${slot}`,
+      total,
+      name: name.trim(),
+    });
+    clear();
+    window.scrollTo({ top: 0 });
+  };
+
+  /* ---------- confirmation ---------- */
+  if (placed) {
+    return (
+      <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-20 text-center animate-fade-up">
+        <span className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-sage-light text-sage">
+          <CheckCircle2 className="h-10 w-10" />
+        </span>
+        <h1 className="mb-2 font-display text-4xl font-semibold">Thanks, {placed.name}!</h1>
+        <p className="mb-8 text-muted-foreground">
+          Your order is being prepared and will be ready {placed.pickup}.
+        </p>
+        <div className="mb-8 w-full rounded-3xl border border-border bg-white p-6 text-left">
+          <div className="mb-4 flex justify-between">
+            <span className="text-sm text-muted-foreground">Order number</span>
+            <span className="font-display text-2xl font-semibold">#{placed.number}</span>
+          </div>
+          <div className="mb-4 flex items-start gap-3 text-sm">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-caramel" />
+            <span>88 Maginhawa St., Quezon City — pick up at the counter</span>
+          </div>
+          <div className="flex justify-between border-t border-border pt-4 text-sm">
+            <span className="text-muted-foreground">Total paid</span>
+            <span className="font-semibold">{formatPrice(placed.total)}</span>
           </div>
         </div>
+        <Button asChild size="lg">
+          <Link to="/menu">Order something else</Link>
+        </Button>
+      </div>
+    );
+  }
 
-        <div className="bg-white rounded-xl border border-border p-6">
-          <h2 className="font-display text-2xl font-semibold mb-5">Payment</h2>
+  /* ---------- loading / empty ---------- */
+  if (!hydrated) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6" aria-busy>
+        <div className="mb-8 h-10 w-56 animate-pulse rounded-full bg-muted" />
+        <div className="h-64 animate-pulse rounded-3xl bg-muted" />
+      </div>
+    );
+  }
 
-          <div className="flex flex-col gap-3 mb-5">
-            <label className="flex items-center justify-between border-2 border-ink rounded-md px-4 py-3">
-              <span className="flex items-center gap-3">
-                <input type="radio" name="pay" defaultChecked />
-                Apple Pay
-              </span>
-              <Download className="w-4 h-4 text-muted-foreground" />
+  if (lines.length === 0) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center px-4 py-24 text-center">
+        <span className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-caramel-light text-caramel">
+          <ShoppingBag className="h-9 w-9" />
+        </span>
+        <h1 className="mb-2 font-display text-3xl font-semibold">Your order is empty</h1>
+        <p className="mb-8 text-muted-foreground">
+          Find something warm (or iced) on the menu — it'll be ready in minutes.
+        </p>
+        <Button asChild size="lg">
+          <Link to="/menu">
+            Browse the menu <ArrowRight className="h-4 w-4" />
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  /* ---------- checkout ---------- */
+  return (
+    <div className="mx-auto max-w-6xl px-4 pb-32 pt-10 sm:px-6 lg:pb-16">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-2">
+        <h1 className="font-display text-4xl font-semibold">Checkout</h1>
+        <Link to="/menu" className="text-sm font-semibold text-caramel-dark hover:underline">
+          + Add more items
+        </Link>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start">
+        <div className="space-y-6">
+          <Section step={1} title={`Your order (${count})`}>
+            <ul className="divide-y divide-border">
+              {lines.map((l) => (
+                <OrderLine key={l.id} line={l} />
+              ))}
+            </ul>
+          </Section>
+
+          <Section step={2} title="Pickup">
+            <div className="mb-5 flex items-start gap-3 rounded-2xl bg-muted px-4 py-3.5">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-caramel" aria-hidden />
+              <div className="text-sm">
+                <p className="font-semibold">88 Maginhawa St.</p>
+                <p className="text-muted-foreground">Teachers Village, Quezon City · 1.2 km away</p>
+              </div>
+            </div>
+
+            <p className="mb-2 text-sm font-semibold">When?</p>
+            <div className="mb-3 grid gap-2 sm:grid-cols-2">
+              <ChoiceCard name="when" selected={when === "asap"} onSelect={() => setWhen("asap")}>
+                <span>
+                  As soon as possible
+                  <span className="block text-xs font-normal text-muted-foreground">About 10 minutes</span>
+                </span>
+              </ChoiceCard>
+              <ChoiceCard name="when" selected={when === "later"} onSelect={() => setWhen("later")}>
+                <span>
+                  Schedule for later
+                  <span className="block text-xs font-normal text-muted-foreground">Pick a time today</span>
+                </span>
+              </ChoiceCard>
+            </div>
+            {when === "later" && slots.length > 0 && (
+              <div className="no-scrollbar mb-5 flex gap-2 overflow-x-auto animate-fade-up" role="radiogroup" aria-label="Pickup time">
+                {slots.map((s) => (
+                  <button
+                    key={s}
+                    role="radio"
+                    aria-checked={slot === s}
+                    onClick={() => setSlot(s)}
+                    className={cn(
+                      "flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                      slot === s
+                        ? "border-espresso bg-espresso text-cream"
+                        : "border-input bg-white hover:border-caramel"
+                    )}
+                  >
+                    <Clock className="h-3.5 w-3.5" aria-hidden /> {s}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <label htmlFor="order-name" className="mb-2 mt-5 block text-sm font-semibold">
+              Name for the order
             </label>
-            <label className="flex items-center justify-between border border-border rounded-md px-4 py-3">
-              <span className="flex items-center gap-3">
-                <input type="radio" name="pay" />
-                •••• 4242
-              </span>
-              <CreditCard className="w-4 h-4 text-muted-foreground" />
-            </label>
-          </div>
+            <Input
+              id="order-name"
+              placeholder="So we can call you when it's ready"
+              value={name}
+              autoComplete="given-name"
+              onChange={(e) => {
+                setName(e.target.value);
+                if (error) setError(false);
+              }}
+              aria-invalid={error}
+              aria-describedby={error ? "order-name-error" : undefined}
+              className="rounded-xl"
+            />
+            {error && (
+              <p id="order-name-error" className="mt-2 text-sm text-red-700">
+                Please add a name so we know whose order it is.
+              </p>
+            )}
+          </Section>
 
-          <label className="flex items-center justify-between text-sm">
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <Tag className="w-4 h-4" /> Use 150 points for $5 off
-            </span>
-            <input type="checkbox" className="rounded border-border" />
-          </label>
+          <Section step={3} title="Payment">
+            <div className="grid gap-2 sm:grid-cols-2">
+              {PAYMENTS.map(({ id, label, Icon }) => (
+                <ChoiceCard key={id} name="payment" selected={payment === id} onSelect={() => setPayment(id)}>
+                  <Icon className="h-4 w-4 text-espresso/70" aria-hidden />
+                  {label}
+                </ChoiceCard>
+              ))}
+            </div>
+          </Section>
         </div>
 
-        <Button size="lg" className="w-full justify-between">
-          <span className="font-semibold">Place Order</span>
-          <span className="flex items-center gap-2">
-            $35.15 <ArrowRight className="w-4 h-4" />
+        {/* Summary */}
+        <aside className="space-y-4 lg:sticky lg:top-24">
+          <div className="rounded-3xl bg-espresso p-6 text-cream">
+            <h2 className="mb-5 font-display text-xl font-semibold">Summary</h2>
+
+            <label className="mb-5 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white/10 px-4 py-3">
+              <span className="flex items-center gap-3 text-sm">
+                <Gift className="h-5 w-5 shrink-0 text-butter" aria-hidden />
+                <span>
+                  Use 150 points
+                  <span className="block text-xs text-cream/60">Save {formatPrice(REWARD_DISCOUNT)} on this order</span>
+                </span>
+              </span>
+              <input type="checkbox" checked={useRewards} onChange={(e) => setUseRewards(e.target.checked)} className="peer sr-only" />
+              <span
+                aria-hidden
+                className="relative h-6 w-11 shrink-0 rounded-full bg-white/20 transition-colors peer-checked:bg-butter peer-focus-visible:ring-2 peer-focus-visible:ring-butter after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"
+              />
+            </label>
+
+            <dl className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-cream/70">Subtotal</dt>
+                <dd className="tabular-nums">{formatPrice(subtotal)}</dd>
+              </div>
+              {discount > 0 && (
+                <div className="flex justify-between text-butter">
+                  <dt>Rewards</dt>
+                  <dd className="tabular-nums">−{formatPrice(discount)}</dd>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <dt className="text-cream/70">VAT (12%, included)</dt>
+                <dd className="tabular-nums text-cream/70">{formatPrice(vat)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between border-t border-white/15 pt-4">
+                <dt className="font-display text-lg">Total</dt>
+                <dd className="font-display text-3xl font-semibold tabular-nums">{formatPrice(total)}</dd>
+              </div>
+            </dl>
+
+            <Button size="lg" variant="light" className="mt-6 hidden w-full justify-between bg-butter hover:bg-white lg:flex" onClick={placeOrder}>
+              Place order
+              <span className="flex items-center gap-2 tabular-nums">
+                {formatPrice(total)} <ArrowRight className="h-4 w-4" />
+              </span>
+            </Button>
+          </div>
+          <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
+            <Coffee className="h-3.5 w-3.5" aria-hidden /> You'll get a text when your order is ready.
+          </p>
+        </aside>
+      </div>
+
+      {/* Mobile sticky place-order bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-cream/95 p-4 backdrop-blur-md lg:hidden">
+        <Button size="lg" className="w-full justify-between" onClick={placeOrder}>
+          Place order
+          <span className="flex items-center gap-2 tabular-nums">
+            {formatPrice(total)} <ArrowRight className="h-4 w-4" />
           </span>
         </Button>
-        <p className="text-xs text-center text-muted-foreground -mt-3">
-          By placing this order, you agree to our tactile terms of slow service.
-        </p>
       </div>
     </div>
   );
