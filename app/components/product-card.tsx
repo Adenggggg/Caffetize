@@ -33,7 +33,7 @@ export function ProductCard({ item }: { item: MenuItem }) {
   };
 
   return (
-    <article className="group flex flex-col rounded-2xl border border-border bg-white shadow-sm shadow-espresso/5 overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-espresso/10">
+    <article className="group flex flex-col rounded-2xl border border-border bg-white overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-ink/5">
       <Link to={href} className="relative block" tabIndex={-1} aria-hidden>
         <SmartImage
           src={item.img}
@@ -61,12 +61,12 @@ export function ProductCard({ item }: { item: MenuItem }) {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex justify-between items-start gap-3 mb-1.5">
-          <h3 className="font-display text-lg font-semibold leading-snug">
+          <h3 className="text-base font-semibold leading-snug">
             <Link to={href} className="hover:text-caramel-dark focus-visible:outline-none focus-visible:underline">
               {item.name}
             </Link>
           </h3>
-          <span className="shrink-0 rounded-full bg-butter-light px-2.5 py-0.5 text-sm font-bold text-espresso tabular-nums">
+          <span className="shrink-0 pt-0.5 text-base font-semibold text-ink tabular-nums">
             {formatPrice(item.price)}
           </span>
         </div>

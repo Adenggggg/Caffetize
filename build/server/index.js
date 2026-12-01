@@ -105,10 +105,10 @@ function SiteHeader() {
   const count = useCart(cartCount);
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname, hash]);
-  return /* @__PURE__ */ jsxs("header", { className: "sticky top-0 z-40 border-b border-border bg-cream/85 backdrop-blur-md", children: [
+  return /* @__PURE__ */ jsxs("header", { className: "sticky top-0 z-40 border-b border-border bg-cream/75 backdrop-blur-xl", children: [
     /* @__PURE__ */ jsxs("div", { className: "mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6", children: [
-      /* @__PURE__ */ jsxs(Link, { to: "/", className: "flex items-center gap-2.5 font-display text-xl font-semibold", children: [
-        /* @__PURE__ */ jsx("span", { className: "flex h-9 w-9 items-center justify-center rounded-xl bg-caramel text-white shadow-sm shadow-caramel/30", children: /* @__PURE__ */ jsx(Coffee, { className: "h-5 w-5", "aria-hidden": true }) }),
+      /* @__PURE__ */ jsxs(Link, { to: "/", className: "flex items-center gap-2.5 text-lg font-semibold tracking-tight", children: [
+        /* @__PURE__ */ jsx("span", { className: "flex h-8 w-8 items-center justify-center rounded-lg bg-caramel text-white", children: /* @__PURE__ */ jsx(Coffee, { className: "h-4 w-4", "aria-hidden": true }) }),
         "Caffetize"
       ] }),
       /* @__PURE__ */ jsx("nav", { className: "hidden md:flex items-center gap-1 text-sm font-medium", "aria-label": "Main", children: NAV.map((item) => {
@@ -194,7 +194,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm shadow-caramel/20 hover:bg-caramel-dark hover:shadow-md hover:shadow-caramel/25",
+        default: "bg-primary text-primary-foreground hover:bg-caramel-dark",
         dark: "bg-espresso text-cream hover:bg-ink",
         light: "bg-cream text-ink hover:bg-white shadow-sm",
         outline: "border border-input bg-white text-ink hover:border-caramel hover:text-caramel-dark hover:bg-caramel-light/40",
@@ -407,7 +407,7 @@ function Layout({
         content: "width=device-width, initial-scale=1"
       }), /* @__PURE__ */ jsx("meta", {
         name: "theme-color",
-        content: "#FBF7F2"
+        content: "#FAFAF9"
       }), /* @__PURE__ */ jsx("title", {
         children: "Caffetize — Artisan Coffee"
       }), /* @__PURE__ */ jsx("link", {
@@ -418,7 +418,7 @@ function Layout({
         href: "https://fonts.gstatic.com",
         crossOrigin: "anonymous"
       }), /* @__PURE__ */ jsx("link", {
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap",
         rel: "stylesheet"
       }), /* @__PURE__ */ jsx(Meta, {}), /* @__PURE__ */ jsx(Links, {})]
     }), /* @__PURE__ */ jsxs("body", {
@@ -564,7 +564,6 @@ const IMG = {
   latte: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=900&q=80",
   beans: "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=900&q=80"
 };
-const HERO_IMG = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1800&q=80";
 const CRAFT_IMG = IMG.beans;
 const MENU = [
   /* ---------- Espresso Bar ---------- */
@@ -848,7 +847,7 @@ function ProductCard({ item }) {
       action: { label: "View order", href: "/checkout" }
     });
   };
-  return /* @__PURE__ */ jsxs("article", { className: "group flex flex-col rounded-2xl border border-border bg-white shadow-sm shadow-espresso/5 overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-espresso/10", children: [
+  return /* @__PURE__ */ jsxs("article", { className: "group flex flex-col rounded-2xl border border-border bg-white overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-ink/5", children: [
     /* @__PURE__ */ jsxs(Link, { to: href, className: "relative block", tabIndex: -1, "aria-hidden": true, children: [
       /* @__PURE__ */ jsx(
         SmartImage,
@@ -874,8 +873,8 @@ function ProductCard({ item }) {
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "flex flex-1 flex-col p-5", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex justify-between items-start gap-3 mb-1.5", children: [
-        /* @__PURE__ */ jsx("h3", { className: "font-display text-lg font-semibold leading-snug", children: /* @__PURE__ */ jsx(Link, { to: href, className: "hover:text-caramel-dark focus-visible:outline-none focus-visible:underline", children: item.name }) }),
-        /* @__PURE__ */ jsx("span", { className: "shrink-0 rounded-full bg-butter-light px-2.5 py-0.5 text-sm font-bold text-espresso tabular-nums", children: formatPrice(item.price) })
+        /* @__PURE__ */ jsx("h3", { className: "text-base font-semibold leading-snug", children: /* @__PURE__ */ jsx(Link, { to: href, className: "hover:text-caramel-dark focus-visible:outline-none focus-visible:underline", children: item.name }) }),
+        /* @__PURE__ */ jsx("span", { className: "shrink-0 pt-0.5 text-base font-semibold text-ink tabular-nums", children: formatPrice(item.price) })
       ] }),
       /* @__PURE__ */ jsx("p", { className: "text-sm text-muted-foreground leading-relaxed mb-5 flex-1", children: item.desc }),
       /* @__PURE__ */ jsxs("div", { className: "flex gap-2", children: [
@@ -915,6 +914,7 @@ const PERKS = [{
 const PICK_PRICE = 140;
 const home = UNSAFE_withComponentProps(function Home() {
   const featured = MENU.filter((i) => i.popular).slice(0, 4);
+  const hero = getItem("spanish-latte");
   const pick = getItem("barako-muscovado-latte");
   const add = useCart((s) => s.add);
   const addPick = () => {
@@ -934,82 +934,92 @@ const home = UNSAFE_withComponentProps(function Home() {
     });
   };
   return /* @__PURE__ */ jsxs("div", {
-    children: [/* @__PURE__ */ jsx("section", {
-      className: "px-4 pt-4 sm:px-6",
-      children: /* @__PURE__ */ jsxs("div", {
-        className: "relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-espresso",
-        children: [/* @__PURE__ */ jsx("img", {
-          src: HERO_IMG,
-          alt: "",
-          className: "absolute inset-0 h-full w-full object-cover opacity-60"
-        }), /* @__PURE__ */ jsx("div", {
-          className: "absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/60 to-transparent"
-        }), /* @__PURE__ */ jsxs("div", {
-          className: "relative max-w-xl px-6 py-16 sm:px-12 sm:py-24 text-cream animate-fade-up",
-          children: [/* @__PURE__ */ jsxs(Badge, {
-            variant: "butter",
-            className: "mb-5",
-            children: [/* @__PURE__ */ jsx(Star, {
-              className: "h-3 w-3 fill-current",
-              "aria-hidden": true
-            }), " 4.9 from 2,000+ suki"]
-          }), /* @__PURE__ */ jsxs("h1", {
-            className: "mb-4 font-display text-4xl font-semibold leading-tight sm:text-6xl",
-            children: ["Kape muna?", /* @__PURE__ */ jsx("br", {}), /* @__PURE__ */ jsx("span", {
-              className: "italic text-butter",
-              children: "We'll have it ready."
-            })]
-          }), /* @__PURE__ */ jsx("p", {
-            className: "mb-8 max-w-md text-base text-cream/85 sm:text-lg",
-            children: "Proudly Pinoy coffee — Batangas Barako, Benguet and Sagada Arabica — roasted in small batches. Order ahead and skip the line."
-          }), /* @__PURE__ */ jsxs("div", {
-            className: "flex flex-wrap gap-3",
-            children: [/* @__PURE__ */ jsx(Button, {
-              asChild: true,
-              size: "lg",
-              children: /* @__PURE__ */ jsxs(Link, {
-                to: "/menu",
-                children: ["Start your order ", /* @__PURE__ */ jsx(ArrowRight, {
-                  className: "h-4 w-4"
-                })]
-              })
-            }), /* @__PURE__ */ jsx(Button, {
-              asChild: true,
-              size: "lg",
-              variant: "ghost",
-              className: "text-cream hover:bg-white/10",
-              children: /* @__PURE__ */ jsx(Link, {
-                to: "/#visit",
-                children: "Find us"
-              })
-            })]
-          })]
-        })]
-      })
-    }), /* @__PURE__ */ jsx("section", {
-      className: "mx-auto grid max-w-6xl gap-3 px-4 py-8 sm:grid-cols-3 sm:px-6",
-      children: PERKS.map(({
-        Icon,
-        title,
-        text
-      }) => /* @__PURE__ */ jsxs("div", {
-        className: "flex items-center gap-4 rounded-2xl bg-white p-4 border border-border",
-        children: [/* @__PURE__ */ jsx("span", {
-          className: "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sage-light text-sage",
-          children: /* @__PURE__ */ jsx(Icon, {
-            className: "h-5 w-5",
+    children: [/* @__PURE__ */ jsxs("section", {
+      className: "mx-auto grid max-w-6xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 md:grid-cols-[1.1fr_1fr] md:gap-14 md:pt-16",
+      children: [/* @__PURE__ */ jsxs("div", {
+        className: "animate-fade-up",
+        children: [/* @__PURE__ */ jsxs("span", {
+          className: "mb-6 inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1 text-xs font-medium text-muted-foreground",
+          children: [/* @__PURE__ */ jsx(Star, {
+            className: "h-3.5 w-3.5 fill-butter text-butter",
             "aria-hidden": true
-          })
+          }), "4.9 rating from 2,000+ suki"]
+        }), /* @__PURE__ */ jsxs("h1", {
+          className: "mb-5 text-4xl font-semibold leading-[1.05] sm:text-6xl",
+          children: ["Kape muna?", /* @__PURE__ */ jsx("br", {}), /* @__PURE__ */ jsx("span", {
+            className: "text-caramel",
+            children: "We'll have it ready."
+          })]
+        }), /* @__PURE__ */ jsx("p", {
+          className: "mb-8 max-w-md text-lg leading-relaxed text-muted-foreground",
+          children: "Proudly Pinoy coffee from Batangas, Benguet and Sagada, roasted in small batches. Order ahead and skip the line."
         }), /* @__PURE__ */ jsxs("div", {
-          children: [/* @__PURE__ */ jsx("p", {
-            className: "font-semibold",
-            children: title
-          }), /* @__PURE__ */ jsx("p", {
-            className: "text-sm text-muted-foreground",
-            children: text
+          className: "mb-10 flex flex-wrap gap-3",
+          children: [/* @__PURE__ */ jsx(Button, {
+            asChild: true,
+            size: "lg",
+            children: /* @__PURE__ */ jsxs(Link, {
+              to: "/menu",
+              children: ["Start your order ", /* @__PURE__ */ jsx(ArrowRight, {
+                className: "h-4 w-4"
+              })]
+            })
+          }), /* @__PURE__ */ jsx(Button, {
+            asChild: true,
+            size: "lg",
+            variant: "outline",
+            children: /* @__PURE__ */ jsx(Link, {
+              to: "/#visit",
+              children: "Find us"
+            })
+          })]
+        }), /* @__PURE__ */ jsx("ul", {
+          className: "flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground",
+          children: PERKS.map(({
+            Icon,
+            title
+          }) => /* @__PURE__ */ jsxs("li", {
+            className: "flex items-center gap-2",
+            children: [/* @__PURE__ */ jsx(Icon, {
+              className: "h-4 w-4 text-sage",
+              "aria-hidden": true
+            }), " ", title]
+          }, title))
+        })]
+      }), /* @__PURE__ */ jsxs("div", {
+        className: "relative isolate",
+        children: [/* @__PURE__ */ jsx("div", {
+          "aria-hidden": true,
+          className: "absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-br from-butter/50 via-caramel-light to-transparent blur-2xl"
+        }), /* @__PURE__ */ jsx("div", {
+          "aria-hidden": true,
+          className: "absolute -right-3 -top-3 -z-10 h-full w-full rounded-3xl bg-caramel/15"
+        }), /* @__PURE__ */ jsx(SmartImage, {
+          src: hero.img,
+          alt: hero.name,
+          className: "aspect-[4/5] rounded-3xl sm:aspect-[5/5]"
+        }), /* @__PURE__ */ jsxs(Link, {
+          to: `/menu/${hero.slug}`,
+          className: "absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg shadow-ink/10 backdrop-blur transition-transform hover:-translate-y-0.5 sm:right-auto",
+          children: [/* @__PURE__ */ jsx(SmartImage, {
+            src: hero.img,
+            alt: "",
+            className: "h-12 w-12 shrink-0 rounded-xl"
+          }), /* @__PURE__ */ jsxs("div", {
+            className: "min-w-0 pr-2",
+            children: [/* @__PURE__ */ jsx("p", {
+              className: "text-xs text-muted-foreground",
+              children: "Bestseller"
+            }), /* @__PURE__ */ jsx("p", {
+              className: "truncate font-semibold",
+              children: hero.name
+            })]
+          }), /* @__PURE__ */ jsx("span", {
+            className: "ml-auto rounded-full bg-cream-2 px-3 py-1 text-sm font-semibold",
+            children: formatPrice(hero.price)
           })]
         })]
-      }, title))
+      })]
     }), /* @__PURE__ */ jsxs("section", {
       className: "mx-auto max-w-6xl px-4 pb-4 sm:px-6",
       "aria-labelledby": "browse",
@@ -1025,56 +1035,60 @@ const home = UNSAFE_withComponentProps(function Home() {
           children: c.label
         }, c.id))
       })]
-    }), /* @__PURE__ */ jsxs("section", {
-      className: "mx-auto max-w-6xl px-4 py-12 sm:px-6",
-      children: [/* @__PURE__ */ jsxs("div", {
-        className: "mb-8 flex items-end justify-between gap-4",
+    }), /* @__PURE__ */ jsx("section", {
+      className: "mt-8 bg-gradient-to-br from-[#F8E3D0] via-caramel-light to-butter-light py-16",
+      children: /* @__PURE__ */ jsxs("div", {
+        className: "mx-auto max-w-6xl px-4 sm:px-6",
         children: [/* @__PURE__ */ jsxs("div", {
-          children: [/* @__PURE__ */ jsx("p", {
-            className: "mb-1 text-xs font-bold uppercase tracking-widest text-caramel",
-            children: "Most loved"
-          }), /* @__PURE__ */ jsx("h2", {
-            className: "font-display text-3xl font-semibold sm:text-4xl",
-            children: "Today's favourites"
+          className: "mb-8 flex items-end justify-between gap-4",
+          children: [/* @__PURE__ */ jsxs("div", {
+            children: [/* @__PURE__ */ jsx("p", {
+              className: "mb-1 text-sm font-medium text-caramel",
+              children: "Most loved"
+            }), /* @__PURE__ */ jsx("h2", {
+              className: "text-3xl font-semibold sm:text-4xl",
+              children: "Today's favourites"
+            })]
+          }), /* @__PURE__ */ jsx(Button, {
+            asChild: true,
+            variant: "link",
+            className: "hidden sm:inline-flex",
+            children: /* @__PURE__ */ jsxs(Link, {
+              to: "/menu",
+              children: ["See full menu ", /* @__PURE__ */ jsx(ArrowRight, {
+                className: "h-4 w-4"
+              })]
+            })
           })]
+        }), /* @__PURE__ */ jsx("div", {
+          className: "grid gap-5 sm:grid-cols-2 lg:grid-cols-4",
+          children: featured.map((item) => /* @__PURE__ */ jsx(ProductCard, {
+            item
+          }, item.slug))
         }), /* @__PURE__ */ jsx(Button, {
           asChild: true,
-          variant: "link",
-          className: "hidden sm:inline-flex",
-          children: /* @__PURE__ */ jsxs(Link, {
+          variant: "outline",
+          className: "mt-6 w-full sm:hidden",
+          children: /* @__PURE__ */ jsx(Link, {
             to: "/menu",
-            children: ["See full menu ", /* @__PURE__ */ jsx(ArrowRight, {
-              className: "h-4 w-4"
-            })]
+            children: "See full menu"
           })
         })]
-      }), /* @__PURE__ */ jsx("div", {
-        className: "grid gap-5 sm:grid-cols-2 lg:grid-cols-4",
-        children: featured.map((item) => /* @__PURE__ */ jsx(ProductCard, {
-          item
-        }, item.slug))
-      }), /* @__PURE__ */ jsx(Button, {
-        asChild: true,
-        variant: "outline",
-        className: "mt-6 w-full sm:hidden",
-        children: /* @__PURE__ */ jsx(Link, {
-          to: "/menu",
-          children: "See full menu"
-        })
-      })]
+      })
     }), /* @__PURE__ */ jsx("section", {
-      className: "mx-auto max-w-6xl px-4 pb-12 sm:px-6",
+      className: "mx-auto max-w-6xl px-4 py-14 sm:px-6",
       children: /* @__PURE__ */ jsxs("div", {
-        className: "grid overflow-hidden rounded-3xl bg-caramel-light md:grid-cols-2",
+        className: "grid overflow-hidden rounded-3xl border border-border bg-white md:grid-cols-2",
         children: [/* @__PURE__ */ jsx(SmartImage, {
           src: pick.img,
           alt: pick.name,
-          className: "h-72 md:h-full md:min-h-96"
+          className: "h-72 md:h-auto md:min-h-[26rem]",
+          imgClassName: "absolute inset-0"
         }), /* @__PURE__ */ jsxs("div", {
           className: "flex flex-col justify-center p-8 sm:p-12",
           children: [/* @__PURE__ */ jsx(Badge, {
             variant: "caramel",
-            className: "mb-4 w-fit bg-white",
+            className: "mb-4 w-fit",
             children: "Barista's pick · this week"
           }), /* @__PURE__ */ jsx("h2", {
             className: "mb-3 font-display text-3xl font-semibold",
@@ -1108,10 +1122,10 @@ const home = UNSAFE_withComponentProps(function Home() {
       className: "mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-2",
       children: [/* @__PURE__ */ jsxs("div", {
         children: [/* @__PURE__ */ jsx("p", {
-          className: "mb-1 text-xs font-bold uppercase tracking-widest text-sage",
+          className: "mb-1 text-sm font-medium text-sage",
           children: "Our story"
         }), /* @__PURE__ */ jsx("h2", {
-          className: "mb-4 font-display text-3xl font-semibold sm:text-4xl",
+          className: "mb-4 text-3xl font-semibold sm:text-4xl",
           children: "Kapeng Pinoy, done right."
         }), /* @__PURE__ */ jsx("p", {
           className: "mb-4 text-muted-foreground leading-relaxed",
@@ -1119,9 +1133,9 @@ const home = UNSAFE_withComponentProps(function Home() {
         }), /* @__PURE__ */ jsx("ul", {
           className: "mb-6 grid grid-cols-3 gap-4 text-center",
           children: [["12", "partner farms"], ["100%", "local beans"], ["2016", "brewing since"]].map(([n, l]) => /* @__PURE__ */ jsxs("li", {
-            className: "rounded-2xl bg-white border border-border px-2 py-4",
+            className: "rounded-2xl border border-border bg-white px-2 py-4",
             children: [/* @__PURE__ */ jsx("p", {
-              className: "font-display text-2xl font-semibold text-caramel",
+              className: "text-2xl font-semibold text-ink",
               children: n
             }), /* @__PURE__ */ jsx("p", {
               className: "text-xs text-muted-foreground",
@@ -2099,20 +2113,20 @@ const checkout = UNSAFE_withComponentProps(function Checkout() {
       }), /* @__PURE__ */ jsxs("aside", {
         className: "space-y-4 lg:sticky lg:top-24",
         children: [/* @__PURE__ */ jsxs("div", {
-          className: "rounded-3xl bg-espresso p-6 text-cream",
+          className: "rounded-3xl border border-border bg-white p-6",
           children: [/* @__PURE__ */ jsx("h2", {
             className: "mb-5 font-display text-xl font-semibold",
             children: "Summary"
           }), /* @__PURE__ */ jsxs("label", {
-            className: "mb-5 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white/10 px-4 py-3",
+            className: "mb-5 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-butter-light px-4 py-3",
             children: [/* @__PURE__ */ jsxs("span", {
               className: "flex items-center gap-3 text-sm",
               children: [/* @__PURE__ */ jsx(Gift, {
-                className: "h-5 w-5 shrink-0 text-butter",
+                className: "h-5 w-5 shrink-0 text-caramel",
                 "aria-hidden": true
               }), /* @__PURE__ */ jsxs("span", {
                 children: ["Use 150 points", /* @__PURE__ */ jsxs("span", {
-                  className: "block text-xs text-cream/60",
+                  className: "block text-xs text-muted-foreground",
                   children: ["Save ", formatPrice(REWARD_DISCOUNT), " on this order"]
                 })]
               })]
@@ -2123,21 +2137,21 @@ const checkout = UNSAFE_withComponentProps(function Checkout() {
               className: "peer sr-only"
             }), /* @__PURE__ */ jsx("span", {
               "aria-hidden": true,
-              className: "relative h-6 w-11 shrink-0 rounded-full bg-white/20 transition-colors peer-checked:bg-butter peer-focus-visible:ring-2 peer-focus-visible:ring-butter after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"
+              className: "relative h-6 w-11 shrink-0 rounded-full bg-ink/15 transition-colors peer-checked:bg-caramel peer-focus-visible:ring-2 peer-focus-visible:ring-ring after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"
             })]
           }), /* @__PURE__ */ jsxs("dl", {
             className: "space-y-2 text-sm",
             children: [/* @__PURE__ */ jsxs("div", {
               className: "flex justify-between",
               children: [/* @__PURE__ */ jsx("dt", {
-                className: "text-cream/70",
+                className: "text-muted-foreground",
                 children: "Subtotal"
               }), /* @__PURE__ */ jsx("dd", {
                 className: "tabular-nums",
                 children: formatPrice(subtotal)
               })]
             }), discount > 0 && /* @__PURE__ */ jsxs("div", {
-              className: "flex justify-between text-butter",
+              className: "flex justify-between text-sage font-medium",
               children: [/* @__PURE__ */ jsx("dt", {
                 children: "Rewards"
               }), /* @__PURE__ */ jsxs("dd", {
@@ -2147,14 +2161,14 @@ const checkout = UNSAFE_withComponentProps(function Checkout() {
             }), /* @__PURE__ */ jsxs("div", {
               className: "flex justify-between",
               children: [/* @__PURE__ */ jsx("dt", {
-                className: "text-cream/70",
+                className: "text-muted-foreground",
                 children: "VAT (12%, included)"
               }), /* @__PURE__ */ jsx("dd", {
-                className: "tabular-nums text-cream/70",
+                className: "tabular-nums text-muted-foreground",
                 children: formatPrice(vat)
               })]
             }), /* @__PURE__ */ jsxs("div", {
-              className: "flex items-baseline justify-between border-t border-white/15 pt-4",
+              className: "flex items-baseline justify-between border-t border-border pt-4",
               children: [/* @__PURE__ */ jsx("dt", {
                 className: "font-display text-lg",
                 children: "Total"
@@ -2165,8 +2179,7 @@ const checkout = UNSAFE_withComponentProps(function Checkout() {
             })]
           }), /* @__PURE__ */ jsxs(Button, {
             size: "lg",
-            variant: "light",
-            className: "mt-6 hidden w-full justify-between bg-butter hover:bg-white lg:flex",
+            className: "mt-6 hidden w-full justify-between lg:flex",
             onClick: placeOrder,
             children: ["Place order", /* @__PURE__ */ jsxs("span", {
               className: "flex items-center gap-2 tabular-nums",
@@ -2317,7 +2330,7 @@ const route5 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProper
   __proto__: null,
   default: _404
 }, Symbol.toStringTag, { value: "Module" }));
-const serverManifest = { "entry": { "module": "/assets/entry.client-DgUj5RVL.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js"], "css": [] }, "routes": { "root": { "id": "root", "parentId": void 0, "path": "", "index": void 0, "caseSensitive": void 0, "hasAction": false, "hasLoader": false, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": true, "module": "/assets/root-CEM_QAJh.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/cart-Cq5Vcc3X.js", "/assets/button-BU4L22GU.js", "/assets/shopping-bag-CT2QDcoK.js", "/assets/x-Clwl-j2y.js", "/assets/input-ckWLD6-K.js", "/assets/map-pin-TXu0366F.js", "/assets/clock-Bcppb64L.js", "/assets/check-DgWSKAVa.js", "/assets/toast-CZLRhaJs.js"], "css": ["/assets/root-DnTaKAUR.css"], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 }, "routes/home": { "id": "routes/home", "parentId": "root", "path": void 0, "index": true, "caseSensitive": void 0, "hasAction": false, "hasLoader": false, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": false, "module": "/assets/home-c13tKIJq.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/button-BU4L22GU.js", "/assets/product-card-CG7l_uLS.js", "/assets/menu-CJgR3Fqy.js", "/assets/cart-Cq5Vcc3X.js", "/assets/toast-CZLRhaJs.js", "/assets/arrow-right-feex3B2J.js", "/assets/clock-Bcppb64L.js", "/assets/gift-CKXNLQHM.js"], "css": [], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 }, "routes/menu": { "id": "routes/menu", "parentId": "root", "path": "menu", "index": void 0, "caseSensitive": void 0, "hasAction": false, "hasLoader": false, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": false, "module": "/assets/menu-BwLYCMgL.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/input-ckWLD6-K.js", "/assets/button-BU4L22GU.js", "/assets/product-card-CG7l_uLS.js", "/assets/menu-CJgR3Fqy.js", "/assets/x-Clwl-j2y.js", "/assets/check-DgWSKAVa.js", "/assets/cart-Cq5Vcc3X.js", "/assets/toast-CZLRhaJs.js"], "css": [], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 }, "routes/menu.$slug": { "id": "routes/menu.$slug", "parentId": "root", "path": "menu/:slug", "index": void 0, "caseSensitive": void 0, "hasAction": false, "hasLoader": true, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": false, "module": "/assets/menu._slug-DXDvf1pt.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/button-BU4L22GU.js", "/assets/product-card-CG7l_uLS.js", "/assets/menu-CJgR3Fqy.js", "/assets/quantity-stepper-EElJl5yc.js", "/assets/cart-Cq5Vcc3X.js", "/assets/toast-CZLRhaJs.js", "/assets/clock-Bcppb64L.js", "/assets/shopping-bag-CT2QDcoK.js", "/assets/check-DgWSKAVa.js"], "css": [], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 }, "routes/checkout": { "id": "routes/checkout", "parentId": "root", "path": "checkout", "index": void 0, "caseSensitive": void 0, "hasAction": false, "hasLoader": false, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": false, "module": "/assets/checkout-CMJgvgug.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/button-BU4L22GU.js", "/assets/input-ckWLD6-K.js", "/assets/menu-CJgR3Fqy.js", "/assets/quantity-stepper-EElJl5yc.js", "/assets/cart-Cq5Vcc3X.js", "/assets/map-pin-TXu0366F.js", "/assets/shopping-bag-CT2QDcoK.js", "/assets/arrow-right-feex3B2J.js", "/assets/clock-Bcppb64L.js", "/assets/gift-CKXNLQHM.js"], "css": [], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 }, "routes/404": { "id": "routes/404", "parentId": "root", "path": "*", "index": void 0, "caseSensitive": void 0, "hasAction": false, "hasLoader": false, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": false, "module": "/assets/404-CswOBkex.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/button-BU4L22GU.js", "/assets/arrow-right-feex3B2J.js"], "css": [], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 } }, "url": "/assets/manifest-7346b31b.js", "version": "7346b31b", "sri": void 0 };
+const serverManifest = { "entry": { "module": "/assets/entry.client-DgUj5RVL.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js"], "css": [] }, "routes": { "root": { "id": "root", "parentId": void 0, "path": "", "index": void 0, "caseSensitive": void 0, "hasAction": false, "hasLoader": false, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": true, "module": "/assets/root-CMhyQoh1.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/cart-C_I0YqlE.js", "/assets/button-KG1jRsLW.js", "/assets/shopping-bag-BLrkasoo.js", "/assets/x-Bfz_AjdA.js", "/assets/input-DnFR4Bn1.js", "/assets/map-pin-RNNoJctj.js", "/assets/clock-xowebrY7.js", "/assets/check-6BL2ZNhO.js", "/assets/toast-D_ArlLoF.js"], "css": ["/assets/root-CioxLkQu.css"], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 }, "routes/home": { "id": "routes/home", "parentId": "root", "path": void 0, "index": true, "caseSensitive": void 0, "hasAction": false, "hasLoader": false, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": false, "module": "/assets/home-ro_82Q8K.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/button-KG1jRsLW.js", "/assets/product-card-BWVk_zdt.js", "/assets/menu-D6yQA5_c.js", "/assets/cart-C_I0YqlE.js", "/assets/toast-D_ArlLoF.js", "/assets/arrow-right-CINYz-Fo.js", "/assets/clock-xowebrY7.js", "/assets/gift-clRfdNfj.js"], "css": [], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 }, "routes/menu": { "id": "routes/menu", "parentId": "root", "path": "menu", "index": void 0, "caseSensitive": void 0, "hasAction": false, "hasLoader": false, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": false, "module": "/assets/menu-DmbqrJoX.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/input-DnFR4Bn1.js", "/assets/button-KG1jRsLW.js", "/assets/product-card-BWVk_zdt.js", "/assets/menu-D6yQA5_c.js", "/assets/x-Bfz_AjdA.js", "/assets/check-6BL2ZNhO.js", "/assets/cart-C_I0YqlE.js", "/assets/toast-D_ArlLoF.js"], "css": [], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 }, "routes/menu.$slug": { "id": "routes/menu.$slug", "parentId": "root", "path": "menu/:slug", "index": void 0, "caseSensitive": void 0, "hasAction": false, "hasLoader": true, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": false, "module": "/assets/menu._slug-Ivbo8llD.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/button-KG1jRsLW.js", "/assets/product-card-BWVk_zdt.js", "/assets/menu-D6yQA5_c.js", "/assets/quantity-stepper-DDLLowp3.js", "/assets/cart-C_I0YqlE.js", "/assets/toast-D_ArlLoF.js", "/assets/clock-xowebrY7.js", "/assets/shopping-bag-BLrkasoo.js", "/assets/check-6BL2ZNhO.js"], "css": [], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 }, "routes/checkout": { "id": "routes/checkout", "parentId": "root", "path": "checkout", "index": void 0, "caseSensitive": void 0, "hasAction": false, "hasLoader": false, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": false, "module": "/assets/checkout-Bq651bbo.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/button-KG1jRsLW.js", "/assets/input-DnFR4Bn1.js", "/assets/menu-D6yQA5_c.js", "/assets/quantity-stepper-DDLLowp3.js", "/assets/cart-C_I0YqlE.js", "/assets/map-pin-RNNoJctj.js", "/assets/shopping-bag-BLrkasoo.js", "/assets/arrow-right-CINYz-Fo.js", "/assets/clock-xowebrY7.js", "/assets/gift-clRfdNfj.js"], "css": [], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 }, "routes/404": { "id": "routes/404", "parentId": "root", "path": "*", "index": void 0, "caseSensitive": void 0, "hasAction": false, "hasLoader": false, "hasClientAction": false, "hasClientLoader": false, "hasClientMiddleware": false, "hasDefaultExport": true, "hasErrorBoundary": false, "module": "/assets/404-BM9pOv3f.js", "imports": ["/assets/jsx-runtime-CchIqwHx.js", "/assets/button-KG1jRsLW.js", "/assets/arrow-right-CINYz-Fo.js"], "css": [], "clientActionModule": void 0, "clientLoaderModule": void 0, "clientMiddlewareModule": void 0, "hydrateFallbackModule": void 0 } }, "url": "/assets/manifest-a45c84ea.js", "version": "a45c84ea", "sri": void 0 };
 const assetsBuildDirectory = "build\\client";
 const basename = "/";
 const future = { "unstable_optimizeDeps": false, "v8_passThroughRequests": false, "v8_trailingSlashAwareDataRequests": false, "unstable_previewServerPrerendering": false, "v8_middleware": false, "v8_splitRouteModules": false, "v8_viteEnvironmentApi": false };

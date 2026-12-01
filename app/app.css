@@ -1,23 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Fraunces", ui-serif, Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* One clean sans-serif everywhere; headings just use heavier weight + tighter tracking. */
+  --font-serif: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
 
-  /* Caffetize palette — espresso, caramel, sage, butter on warm cream */
-  --color-cream: #FBF7F2;
-  --color-cream-2: #F4ECE2;
-  --color-latte: #E8D9C7;
-  --color-ink: #2B1D16;
-  --color-espresso: #3D2A20;
-  --color-taupe: #7A6A5E;
+  /* Caffetize palette — soft neutrals with a single caramel accent */
+  --color-cream: #FBF7F1;
+  --color-cream-2: #F4EDE3;
+  --color-latte: #EADFD1;
+  --color-ink: #1C1917;
+  --color-espresso: #292524;
+  --color-taupe: #6B6560;
   --color-caramel: #B5561F;
-  --color-caramel-dark: #96461A;
-  --color-caramel-light: #FBE9DC;
-  --color-sage: #4F6B4B;
-  --color-sage-light: #E4EDE1;
-  --color-butter: #F4C96B;
-  --color-butter-light: #FDF3DC;
+  --color-caramel-dark: #964519;
+  --color-caramel-light: #FCF1E9;
+  --color-sage: #3F6B47;
+  --color-sage-light: #EAF2EC;
+  --color-butter: #F5C76A;
+  --color-butter-light: #FDF6E7;
 
   --animate-toast-in: toast-in 0.25s ease-out;
   --animate-fade-up: fade-up 0.4s ease-out both;
@@ -37,8 +38,8 @@
   --muted-foreground: var(--color-taupe);
   --accent: var(--color-sage-light);
   --accent-foreground: var(--color-sage);
-  --border: rgb(61 42 32 / 0.1);
-  --input: rgb(61 42 32 / 0.18);
+  --border: rgb(28 25 23 / 0.08);
+  --input: rgb(28 25 23 / 0.14);
   --ring: var(--color-caramel);
   --radius: 0.75rem;
 }
@@ -71,15 +72,22 @@ html {
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  /* Soft warm glows so the page feels alive without adding clutter */
+  background-image:
+    radial-gradient(60rem 38rem at 0% -5%, rgb(245 199 106 / 0.45), transparent 62%),
+    radial-gradient(52rem 34rem at 100% 0%, rgb(181 86 31 / 0.2), transparent 62%),
+    radial-gradient(50rem 40rem at 50% 110%, rgb(63 107 71 / 0.12), transparent 60%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, .font-display {
-  font-family: var(--font-serif);
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  letter-spacing: -0.025em;
 }
 
 ::selection {

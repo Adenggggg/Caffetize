@@ -341,46 +341,46 @@ export default function Checkout() {
 
         {/* Summary */}
         <aside className="space-y-4 lg:sticky lg:top-24">
-          <div className="rounded-3xl bg-espresso p-6 text-cream">
+          <div className="rounded-3xl border border-border bg-white p-6">
             <h2 className="mb-5 font-display text-xl font-semibold">Summary</h2>
 
-            <label className="mb-5 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white/10 px-4 py-3">
+            <label className="mb-5 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-butter-light px-4 py-3">
               <span className="flex items-center gap-3 text-sm">
-                <Gift className="h-5 w-5 shrink-0 text-butter" aria-hidden />
+                <Gift className="h-5 w-5 shrink-0 text-caramel" aria-hidden />
                 <span>
                   Use 150 points
-                  <span className="block text-xs text-cream/60">Save {formatPrice(REWARD_DISCOUNT)} on this order</span>
+                  <span className="block text-xs text-muted-foreground">Save {formatPrice(REWARD_DISCOUNT)} on this order</span>
                 </span>
               </span>
               <input type="checkbox" checked={useRewards} onChange={(e) => setUseRewards(e.target.checked)} className="peer sr-only" />
               <span
                 aria-hidden
-                className="relative h-6 w-11 shrink-0 rounded-full bg-white/20 transition-colors peer-checked:bg-butter peer-focus-visible:ring-2 peer-focus-visible:ring-butter after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"
+                className="relative h-6 w-11 shrink-0 rounded-full bg-ink/15 transition-colors peer-checked:bg-caramel peer-focus-visible:ring-2 peer-focus-visible:ring-ring after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"
               />
             </label>
 
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <dt className="text-cream/70">Subtotal</dt>
+                <dt className="text-muted-foreground">Subtotal</dt>
                 <dd className="tabular-nums">{formatPrice(subtotal)}</dd>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-butter">
+                <div className="flex justify-between text-sage font-medium">
                   <dt>Rewards</dt>
                   <dd className="tabular-nums">−{formatPrice(discount)}</dd>
                 </div>
               )}
               <div className="flex justify-between">
-                <dt className="text-cream/70">VAT (12%, included)</dt>
-                <dd className="tabular-nums text-cream/70">{formatPrice(vat)}</dd>
+                <dt className="text-muted-foreground">VAT (12%, included)</dt>
+                <dd className="tabular-nums text-muted-foreground">{formatPrice(vat)}</dd>
               </div>
-              <div className="flex items-baseline justify-between border-t border-white/15 pt-4">
+              <div className="flex items-baseline justify-between border-t border-border pt-4">
                 <dt className="font-display text-lg">Total</dt>
                 <dd className="font-display text-3xl font-semibold tabular-nums">{formatPrice(total)}</dd>
               </div>
             </dl>
 
-            <Button size="lg" variant="light" className="mt-6 hidden w-full justify-between bg-butter hover:bg-white lg:flex" onClick={placeOrder}>
+            <Button size="lg" className="mt-6 hidden w-full justify-between lg:flex" onClick={placeOrder}>
               Place order
               <span className="flex items-center gap-2 tabular-nums">
                 {formatPrice(total)} <ArrowRight className="h-4 w-4" />

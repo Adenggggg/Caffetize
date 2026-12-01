@@ -27,11 +27,11 @@ export function SiteHeader() {
   useEffect(() => setOpen(false), [pathname, hash]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-cream/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border bg-cream/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5 font-display text-xl font-semibold">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-caramel text-white shadow-sm shadow-caramel/30">
-            <Coffee className="h-5 w-5" aria-hidden />
+        <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-caramel text-white">
+            <Coffee className="h-4 w-4" aria-hidden />
           </span>
           Caffetize
         </Link>

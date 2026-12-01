@@ -1,0 +1,1 @@
+import{b as i}from"./cart-C_I0YqlE.js";let c=1;const d=i()((s,e)=>({toasts:[],show:o=>{const t=c++;s(a=>({toasts:[...a.toasts.slice(-2),{...o,id:t}]})),setTimeout(()=>e().dismiss(t),3500)},dismiss:o=>s(t=>({toasts:t.toasts.filter(a=>a.id!==o)}))})),r=s=>d.getState().show(s);export{r as t,d as u};

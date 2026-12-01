@@ -6,7 +6,7 @@ import { ProductCard, defaultOptions } from "~/components/product-card";
 import { SmartImage } from "~/components/smart-image";
 import { useCart } from "~/lib/cart";
 import { toast } from "~/lib/toast";
-import { CATEGORIES, CRAFT_IMG, HERO_IMG, MENU, formatPrice, getItem } from "~/lib/menu";
+import { CATEGORIES, CRAFT_IMG, MENU, formatPrice, getItem } from "~/lib/menu";
 
 export function meta() {
   return [
@@ -25,6 +25,7 @@ const PICK_PRICE = 140;
 
 export default function Home() {
   const featured = MENU.filter((i) => i.popular).slice(0, 4);
+  const hero = getItem("spanish-latte")!;
   const pick = getItem("barako-muscovado-latte")!;
   const add = useCart((s) => s.add);
 
@@ -36,54 +37,56 @@ export default function Home() {
   return (
     <div>
       {/* Hero */}
-      <section className="px-4 pt-4 sm:px-6">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-espresso">
-          <img
-            src={HERO_IMG}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-60"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/60 to-transparent" />
-          <div className="relative max-w-xl px-6 py-16 sm:px-12 sm:py-24 text-cream animate-fade-up">
-            <Badge variant="butter" className="mb-5">
-              <Star className="h-3 w-3 fill-current" aria-hidden /> 4.9 from 2,000+ suki
-            </Badge>
-            <h1 className="mb-4 font-display text-4xl font-semibold leading-tight sm:text-6xl">
-              Kape muna?
-              <br />
-              <span className="italic text-butter">We'll have it ready.</span>
-            </h1>
-            <p className="mb-8 max-w-md text-base text-cream/85 sm:text-lg">
-              Proudly Pinoy coffee — Batangas Barako, Benguet and Sagada
-              Arabica — roasted in small batches. Order ahead and skip the line.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/menu">
-                  Start your order <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="ghost" className="text-cream hover:bg-white/10">
-                <Link to="/#visit">Find us</Link>
-              </Button>
-            </div>
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 md:grid-cols-[1.1fr_1fr] md:gap-14 md:pt-16">
+        <div className="animate-fade-up">
+          <span className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1 text-xs font-medium text-muted-foreground">
+            <Star className="h-3.5 w-3.5 fill-butter text-butter" aria-hidden />
+            4.9 rating from 2,000+ suki
+          </span>
+          <h1 className="mb-5 text-4xl font-semibold leading-[1.05] sm:text-6xl">
+            Kape muna?
+            <br />
+            <span className="text-caramel">We'll have it ready.</span>
+          </h1>
+          <p className="mb-8 max-w-md text-lg leading-relaxed text-muted-foreground">
+            Proudly Pinoy coffee from Batangas, Benguet and Sagada, roasted in
+            small batches. Order ahead and skip the line.
+          </p>
+          <div className="mb-10 flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link to="/menu">
+                Start your order <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/#visit">Find us</Link>
+            </Button>
           </div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
+            {PERKS.map(({ Icon, title }) => (
+              <li key={title} className="flex items-center gap-2">
+                <Icon className="h-4 w-4 text-sage" aria-hidden /> {title}
+              </li>
+            ))}
+          </ul>
         </div>
-      </section>
 
-      {/* Perks */}
-      <section className="mx-auto grid max-w-6xl gap-3 px-4 py-8 sm:grid-cols-3 sm:px-6">
-        {PERKS.map(({ Icon, title, text }) => (
-          <div key={title} className="flex items-center gap-4 rounded-2xl bg-white p-4 border border-border">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sage-light text-sage">
-              <Icon className="h-5 w-5" aria-hidden />
-            </span>
-            <div>
-              <p className="font-semibold">{title}</p>
-              <p className="text-sm text-muted-foreground">{text}</p>
+        <div className="relative isolate">
+          <div aria-hidden className="absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-br from-butter/50 via-caramel-light to-transparent blur-2xl" />
+          <div aria-hidden className="absolute -right-3 -top-3 -z-10 h-full w-full rounded-3xl bg-caramel/15" />
+          <SmartImage src={hero.img} alt={hero.name} className="aspect-[4/5] rounded-3xl sm:aspect-[5/5]" />
+          <Link
+            to={`/menu/${hero.slug}`}
+            className="absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-2xl bg-white/95 p-3 shadow-lg shadow-ink/10 backdrop-blur transition-transform hover:-translate-y-0.5 sm:right-auto"
+          >
+            <SmartImage src={hero.img} alt="" className="h-12 w-12 shrink-0 rounded-xl" />
+            <div className="min-w-0 pr-2">
+              <p className="text-xs text-muted-foreground">Bestseller</p>
+              <p className="truncate font-semibold">{hero.name}</p>
             </div>
-          </div>
-        ))}
+            <span className="ml-auto rounded-full bg-cream-2 px-3 py-1 text-sm font-semibold">{formatPrice(hero.price)}</span>
+          </Link>
+        </div>
       </section>
 
       {/* Browse by category */}
@@ -103,11 +106,12 @@ export default function Home() {
       </section>
 
       {/* Featured */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <section className="mt-8 bg-gradient-to-br from-[#F8E3D0] via-caramel-light to-butter-light py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-widest text-caramel">Most loved</p>
-            <h2 className="font-display text-3xl font-semibold sm:text-4xl">Today's favourites</h2>
+            <p className="mb-1 text-sm font-medium text-caramel">Most loved</p>
+            <h2 className="text-3xl font-semibold sm:text-4xl">Today's favourites</h2>
           </div>
           <Button asChild variant="link" className="hidden sm:inline-flex">
             <Link to="/menu">
@@ -125,14 +129,15 @@ export default function Home() {
         <Button asChild variant="outline" className="mt-6 w-full sm:hidden">
           <Link to="/menu">See full menu</Link>
         </Button>
+        </div>
       </section>
 
       {/* Barista's pick */}
-      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-        <div className="grid overflow-hidden rounded-3xl bg-caramel-light md:grid-cols-2">
-          <SmartImage src={pick.img} alt={pick.name} className="h-72 md:h-full md:min-h-96" />
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="grid overflow-hidden rounded-3xl border border-border bg-white md:grid-cols-2">
+          <SmartImage src={pick.img} alt={pick.name} className="h-72 md:h-auto md:min-h-[26rem]" imgClassName="absolute inset-0" />
           <div className="flex flex-col justify-center p-8 sm:p-12">
-            <Badge variant="caramel" className="mb-4 w-fit bg-white">Barista's pick · this week</Badge>
+            <Badge variant="caramel" className="mb-4 w-fit">Barista's pick · this week</Badge>
             <h2 className="mb-3 font-display text-3xl font-semibold">{pick.name}</h2>
             <p className="mb-6 text-espresso/80 leading-relaxed">
               “Barako is strong, but with fresh milk and Negros muscovado it turns
@@ -155,8 +160,8 @@ export default function Home() {
       {/* Story */}
       <section id="story" className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-2">
         <div>
-          <p className="mb-1 text-xs font-bold uppercase tracking-widest text-sage">Our story</p>
-          <h2 className="mb-4 font-display text-3xl font-semibold sm:text-4xl">Kapeng Pinoy, done right.</h2>
+          <p className="mb-1 text-sm font-medium text-sage">Our story</p>
+          <h2 className="mb-4 text-3xl font-semibold sm:text-4xl">Kapeng Pinoy, done right.</h2>
           <p className="mb-4 text-muted-foreground leading-relaxed">
             We started Caffetize in a 6-seat corner shop in Maginhawa with one
             goal: show off how good Philippine coffee can be. We buy directly from
@@ -169,8 +174,8 @@ export default function Home() {
               ["100%", "local beans"],
               ["2016", "brewing since"],
             ].map(([n, l]) => (
-              <li key={l} className="rounded-2xl bg-white border border-border px-2 py-4">
-                <p className="font-display text-2xl font-semibold text-caramel">{n}</p>
+              <li key={l} className="rounded-2xl border border-border bg-white px-2 py-4">
+                <p className="text-2xl font-semibold text-ink">{n}</p>
                 <p className="text-xs text-muted-foreground">{l}</p>
               </li>
             ))}
