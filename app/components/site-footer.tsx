@@ -114,6 +114,10 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-6xl px-4 py-6 text-center text-xs text-cream/50 sm:px-6">
           © {new Date().getFullYear()} Caffetize Artisan Coffee. All rights reserved.
+          <span aria-hidden> · </span>
+          <Link to="/admin" className="underline-offset-4 hover:text-cream hover:underline">
+            Staff
+          </Link>
         </p>
       </div>
     </footer>
