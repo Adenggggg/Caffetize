@@ -25,6 +25,9 @@ type Pages = {
   "/checkout": {
     params: {};
   };
+  "/api/orders": {
+    params: {};
+  };
   "/*": {
     params: {
       "*": string;
@@ -35,7 +38,7 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/menu" | "/menu/:slug" | "/checkout" | "/*";
+    page: "/" | "/menu" | "/menu/:slug" | "/checkout" | "/api/orders" | "/*";
   };
   "routes/home.tsx": {
     id: "routes/home";
@@ -53,6 +56,10 @@ type RouteFiles = {
     id: "routes/checkout";
     page: "/checkout";
   };
+  "routes/api.orders.ts": {
+    id: "routes/api.orders";
+    page: "/api/orders";
+  };
   "routes/404.tsx": {
     id: "routes/404";
     page: "/*";
@@ -65,5 +72,6 @@ type RouteModules = {
   "routes/menu": typeof import("./app/routes/menu.tsx");
   "routes/menu.$slug": typeof import("./app/routes/menu.$slug.tsx");
   "routes/checkout": typeof import("./app/routes/checkout.tsx");
+  "routes/api.orders": typeof import("./app/routes/api.orders.ts");
   "routes/404": typeof import("./app/routes/404.tsx");
 };
