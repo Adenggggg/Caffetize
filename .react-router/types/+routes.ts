@@ -28,6 +28,12 @@ type Pages = {
   "/api/orders": {
     params: {};
   };
+  "/admin/login": {
+    params: {};
+  };
+  "/admin/logout": {
+    params: {};
+  };
   "/*": {
     params: {
       "*": string;
@@ -38,7 +44,7 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/menu" | "/menu/:slug" | "/checkout" | "/api/orders" | "/*";
+    page: "/" | "/menu" | "/menu/:slug" | "/checkout" | "/api/orders" | "/admin/login" | "/admin/logout" | "/*";
   };
   "routes/home.tsx": {
     id: "routes/home";
@@ -60,6 +66,14 @@ type RouteFiles = {
     id: "routes/api.orders";
     page: "/api/orders";
   };
+  "routes/admin.login.tsx": {
+    id: "routes/admin.login";
+    page: "/admin/login";
+  };
+  "routes/admin.logout.ts": {
+    id: "routes/admin.logout";
+    page: "/admin/logout";
+  };
   "routes/404.tsx": {
     id: "routes/404";
     page: "/*";
@@ -73,5 +87,7 @@ type RouteModules = {
   "routes/menu.$slug": typeof import("./app/routes/menu.$slug.tsx");
   "routes/checkout": typeof import("./app/routes/checkout.tsx");
   "routes/api.orders": typeof import("./app/routes/api.orders.ts");
+  "routes/admin.login": typeof import("./app/routes/admin.login.tsx");
+  "routes/admin.logout": typeof import("./app/routes/admin.logout.ts");
   "routes/404": typeof import("./app/routes/404.tsx");
 };
