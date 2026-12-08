@@ -1,8 +1,10 @@
-import { Form, data, useFetcher } from "react-router";
-import { ArrowRight, ClipboardList, Clock, LogOut, Wallet, X } from "lucide-react";
+import { useEffect, useMemo } from "react";
+import { Form, data, useFetcher, useRevalidator, useSearchParams } from "react-router";
+import { ArrowRight, ClipboardList, Clock, LogOut, RefreshCw, Search, Wallet, X } from "lucide-react";
 import type { Route } from "./+types/admin";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
 import { requireStaff } from "~/lib/admin-auth.server";
 import { listOrders, updateOrderStatus } from "~/lib/orders.server";
 import {
@@ -46,6 +48,33 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
   cancelled: "bg-red-50 text-red-700",
 };
 
+const OPEN_STATUSES: OrderStatus[] = ["new", "preparing", "ready"];
+
+const FILTERS: { id: string; label: string }[] = [
+  { id: "open", label: "Open" },
+  ...ORDER_STATUSES,
+  { id: "all", label: "All" },
+];
+
+const REFRESH_MS = 15_000;
+
+/** Re-fetch orders periodically while the tab is visible so new orders appear on their own. */
+function useAutoRefresh() {
+  const revalidator = useRevalidator();
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState === "visible" && revalidator.state === "idle") revalidator.revalidate();
+    };
+    const id = setInterval(tick, REFRESH_MS);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [revalidator]);
+  return revalidator;
+}
+
 const statusLabel = (s: OrderStatus) => ORDER_STATUSES.find((x) => x.id === s)?.label ?? s;
 
 function isToday(iso: string) {
@@ -63,9 +92,46 @@ function timeAgo(iso: string) {
 
 export default function AdminOrders({ loaderData }: Route.ComponentProps) {
   const { orders } = loaderData;
+  const revalidator = useAutoRefresh();
+  const [params, setParams] = useSearchParams();
+  const filter = params.get("status") ?? "open";
+  const q = params.get("q") ?? "";
+
   const today = orders.filter((o) => isToday(o.createdAt) && o.status !== "cancelled");
-  const open = orders.filter((o) => o.status === "new" || o.status === "preparing" || o.status === "ready");
+  const open = orders.filter((o) => OPEN_STATUSES.includes(o.status));
   const revenue = today.reduce((n, o) => n + o.total, 0);
+
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { all: orders.length, open: open.length };
+    for (const o of orders) c[o.status] = (c[o.status] ?? 0) + 1;
+    return c;
+  }, [orders, open.length]);
+
+  const visible = useMemo(() => {
+    const needle = q.trim().toLowerCase().replace(/^#/, "");
+    return orders.filter((o) => {
+      if (filter === "open" ? !OPEN_STATUSES.includes(o.status) : filter !== "all" && o.status !== filter) {
+        return false;
+      }
+      if (!needle) return true;
+      return (
+        o.number.includes(needle) ||
+        o.customerName.toLowerCase().includes(needle) ||
+        o.lines.some((l) => l.name.toLowerCase().includes(needle))
+      );
+    });
+  }, [orders, filter, q]);
+
+  const update = (key: string, value: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true, preventScrollReset: true }
+    );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -74,11 +140,22 @@ export default function AdminOrders({ loaderData }: Route.ComponentProps) {
           <p className="text-sm font-semibold uppercase tracking-wide text-caramel-dark">Staff</p>
           <h1 className="font-display text-4xl font-semibold">Customer orders</h1>
         </div>
-        <Form method="post" action="/admin/logout">
-          <Button variant="outline" size="sm" type="submit">
-            <LogOut className="h-4 w-4" aria-hidden /> Sign out
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => revalidator.revalidate()}
+            disabled={revalidator.state !== "idle"}
+          >
+            <RefreshCw className={cn("h-4 w-4", revalidator.state !== "idle" && "animate-spin")} aria-hidden />
+            Refresh
           </Button>
-        </Form>
+          <Form method="post" action="/admin/logout">
+            <Button variant="outline" size="sm" type="submit">
+              <LogOut className="h-4 w-4" aria-hidden /> Sign out
+            </Button>
+          </Form>
+        </div>
       </div>
 
       <dl className="mb-8 grid gap-3 sm:grid-cols-3">
@@ -87,14 +164,56 @@ export default function AdminOrders({ loaderData }: Route.ComponentProps) {
         <Stat icon={Wallet} label="Sales today" value={formatPrice(revenue)} />
       </dl>
 
+      <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div role="tablist" aria-label="Filter by status" className="flex gap-2 overflow-x-auto pb-1">
+          {FILTERS.map((f) => {
+            const active = filter === f.id;
+            return (
+              <button
+                key={f.id}
+                role="tab"
+                aria-selected={active}
+                onClick={() => update("status", f.id === "open" ? null : f.id)}
+                className={cn(
+                  "flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                  active ? "border-espresso bg-espresso text-cream" : "border-input bg-white hover:border-caramel"
+                )}
+              >
+                {f.label}
+                <span className={cn("tabular-nums text-xs", active ? "text-cream/70" : "text-muted-foreground")}>
+                  {counts[f.id] ?? 0}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="relative lg:w-72">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe" aria-hidden />
+          <label htmlFor="order-search" className="sr-only">Search orders</label>
+          <Input
+            id="order-search"
+            type="search"
+            placeholder="Order #, name or item"
+            value={q}
+            onChange={(e) => update("q", e.target.value || null)}
+            className="pl-10"
+          />
+        </div>
+      </div>
+
       {orders.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-border bg-white px-6 py-16 text-center">
           <p className="font-display text-xl font-semibold">No orders yet</p>
           <p className="mt-1 text-sm text-muted-foreground">New orders from the website will show up here.</p>
         </div>
+      ) : visible.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-border bg-white px-6 py-16 text-center">
+          <p className="font-display text-xl font-semibold">No matching orders</p>
+          <p className="mt-1 text-sm text-muted-foreground">Try a different status or search.</p>
+        </div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
-          {orders.map((o) => (
+          {visible.map((o) => (
             <OrderCard key={o.id} order={o} />
           ))}
         </ul>
