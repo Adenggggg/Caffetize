@@ -1,11 +1,18 @@
-import { Form } from "react-router";
-import { ClipboardList, Clock, LogOut, Wallet } from "lucide-react";
+import { Form, data, useFetcher } from "react-router";
+import { ArrowRight, ClipboardList, Clock, LogOut, Wallet, X } from "lucide-react";
 import type { Route } from "./+types/admin";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { requireStaff } from "~/lib/admin-auth.server";
-import { listOrders } from "~/lib/orders.server";
-import { ORDER_STATUSES, PAYMENT_LABELS, type Order, type OrderStatus } from "~/lib/orders";
+import { listOrders, updateOrderStatus } from "~/lib/orders.server";
+import {
+  NEXT_STATUS,
+  ORDER_STATUSES,
+  PAYMENT_LABELS,
+  isOrderStatus,
+  type Order,
+  type OrderStatus,
+} from "~/lib/orders";
 import { formatPrice } from "~/lib/menu";
 import { cn } from "~/lib/utils";
 
@@ -16,6 +23,19 @@ export function meta() {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireStaff(request);
   return { orders: await listOrders() };
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  await requireStaff(request);
+  const form = await request.formData();
+  const id = String(form.get("id") ?? "");
+  const status = form.get("status");
+  if (!id || !isOrderStatus(status)) {
+    return data({ error: "Invalid status update" }, { status: 400 });
+  }
+  const order = await updateOrderStatus(id, status);
+  if (!order) return data({ error: "Order not found" }, { status: 404 });
+  return { order };
 }
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
@@ -98,6 +118,13 @@ function Stat({ icon: Icon, label, value }: { icon: typeof Clock; label: string;
 }
 
 function OrderCard({ order: o }: { order: Order }) {
+  const fetcher = useFetcher<typeof action>();
+  // Show the new status straight away while the update is in flight.
+  const pending = fetcher.formData?.get("status");
+  const status = isOrderStatus(pending) ? pending : o.status;
+  const next = NEXT_STATUS[status];
+  const closed = status === "completed" || status === "cancelled";
+
   return (
     <li className="flex flex-col rounded-3xl border border-border bg-white p-5">
       <div className="mb-3 flex items-start justify-between gap-3">
@@ -105,8 +132,8 @@ function OrderCard({ order: o }: { order: Order }) {
           <p className="font-display text-2xl font-semibold">#{o.number}</p>
           <p className="text-sm font-medium">{o.customerName}</p>
         </div>
-        <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", STATUS_STYLE[o.status])}>
-          {statusLabel(o.status)}
+        <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", STATUS_STYLE[status])}>
+          {statusLabel(status)}
         </span>
       </div>
 
@@ -140,6 +167,32 @@ function OrderCard({ order: o }: { order: Order }) {
         </span>
         <span className="font-display text-xl font-semibold tabular-nums">{formatPrice(o.total)}</span>
       </div>
+
+      {!closed && (
+        <fetcher.Form method="post" className="mt-4 flex gap-2">
+          <input type="hidden" name="id" value={o.id} />
+          {next && (
+            <Button type="submit" name="status" value={next} variant="dark" size="sm" className="flex-1">
+              Mark {statusLabel(next).toLowerCase()} <ArrowRight className="h-4 w-4" aria-hidden />
+            </Button>
+          )}
+          <Button
+            type="submit"
+            name="status"
+            value="cancelled"
+            variant="outline"
+            size="sm"
+            onClick={(e) => {
+              if (!confirm(`Cancel order #${o.number} for ${o.customerName}?`)) e.preventDefault();
+            }}
+          >
+            <X className="h-4 w-4" aria-hidden /> Cancel
+          </Button>
+        </fetcher.Form>
+      )}
+      {fetcher.data && "error" in fetcher.data && (
+        <p className="mt-2 text-sm text-red-700">{fetcher.data.error}</p>
+      )}
     </li>
   );
 }
