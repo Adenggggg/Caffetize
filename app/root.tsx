@@ -7,10 +7,12 @@ import {
   ScrollRestoration,
   isRouteErrorResponse,
   Link,
+  useLocation,
 } from "react-router";
 import type { Route } from "./+types/root";
 import { SiteHeader } from "~/components/site-header";
 import { SiteFooter } from "~/components/site-footer";
+import { AdminHeader } from "~/components/admin-header";
 import { Toaster } from "~/components/toaster";
 import { Button } from "~/components/ui/button";
 import { useCart } from "~/lib/cart";
@@ -49,6 +51,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const isAdmin = /^\/admin(\/|$)/.test(useLocation().pathname);
+
   useEffect(() => {
     // Cart is persisted to localStorage; load it after hydration to avoid SSR mismatches.
     useCart.persist.rehydrate();
@@ -56,11 +60,11 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <main id="main" className="flex-1">
+      {isAdmin ? <AdminHeader /> : <SiteHeader />}
+      <main id="main" className={isAdmin ? "flex-1 bg-muted/40" : "flex-1"}>
         {children}
       </main>
-      <SiteFooter />
+      {!isAdmin && <SiteFooter />}
       <Toaster />
     </div>
   );
