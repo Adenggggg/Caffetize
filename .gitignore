@@ -1,2 +1,24 @@
+# Dependencies — restored with `npm install`
+node_modules/
+
+# Build output — recreated with `npm run build`
+build/
+
+# Generated route types — recreated by `npm run dev` / `npm run typecheck`
+.react-router/
+
 # Runtime order data written by the server
 data/
+
+# Environment variables (ADMIN_PIN, SESSION_SECRET, …)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
