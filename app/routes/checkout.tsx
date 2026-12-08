@@ -20,6 +20,8 @@ import { QuantityStepper } from "~/components/quantity-stepper";
 import { useCart, cartCount, cartSubtotal, VAT_RATE, type CartLine } from "~/lib/cart";
 import { formatPrice } from "~/lib/menu";
 import { cn } from "~/lib/utils";
+import { toast } from "~/lib/toast";
+import type { NewOrderInput, Order } from "~/lib/orders";
 
 export function meta() {
   return [{ title: "Your order — Caffetize" }];
@@ -148,6 +150,7 @@ export default function Checkout() {
   const [payment, setPayment] = useState<(typeof PAYMENTS)[number]["id"]>("gcash");
   const [useRewards, setUseRewards] = useState(false);
   const [error, setError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [placed, setPlaced] = useState<null | { number: string; pickup: string; total: number; name: string }>(null);
 
   // Time slots depend on the clock, so compute them on the client only.
@@ -162,20 +165,48 @@ export default function Checkout() {
   // Prices are VAT-inclusive; show the VAT portion for transparency.
   const vat = total - total / (1 + VAT_RATE);
 
-  const placeOrder = () => {
+  const placeOrder = async () => {
+    if (submitting) return;
     if (!name.trim()) {
       setError(true);
       document.getElementById("order-name")?.focus();
       return;
     }
-    setPlaced({
-      number: String(Math.floor(100 + Math.random() * 900)),
-      pickup: when === "asap" ? "in about 10 minutes" : `at ${slot}`,
-      total,
-      name: name.trim(),
-    });
-    clear();
-    window.scrollTo({ top: 0 });
+    const pickup = when === "asap" ? "in about 10 minutes" : `at ${slot}`;
+    const payload: NewOrderInput = {
+      customerName: name.trim(),
+      pickup,
+      payment,
+      useRewards,
+      lines: lines.map(({ slug, name, options, unitPrice, qty }) => ({ slug, name, options, unitPrice, qty })),
+    };
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = (await res.json().catch(() => ({}))) as { order?: Order; error?: string };
+      if (!res.ok || !body.order) throw new Error(body.error ?? "We couldn't place your order.");
+
+      setPlaced({
+        number: body.order.number,
+        pickup,
+        total: body.order.total,
+        name: body.order.customerName,
+      });
+      clear();
+      window.scrollTo({ top: 0 });
+    } catch (err) {
+      toast({
+        title: "Order not placed",
+        description: err instanceof Error ? err.message : "Please try again in a moment.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   /* ---------- confirmation ---------- */
@@ -380,8 +411,8 @@ export default function Checkout() {
               </div>
             </dl>
 
-            <Button size="lg" className="mt-6 hidden w-full justify-between lg:flex" onClick={placeOrder}>
-              Place order
+            <Button size="lg" className="mt-6 hidden w-full justify-between lg:flex" onClick={placeOrder} disabled={submitting}>
+              {submitting ? "Placing order…" : "Place order"}
               <span className="flex items-center gap-2 tabular-nums">
                 {formatPrice(total)} <ArrowRight className="h-4 w-4" />
               </span>
@@ -395,8 +426,8 @@ export default function Checkout() {
 
       {/* Mobile sticky place-order bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-cream/95 p-4 backdrop-blur-md lg:hidden">
-        <Button size="lg" className="w-full justify-between" onClick={placeOrder}>
-          Place order
+        <Button size="lg" className="w-full justify-between" onClick={placeOrder} disabled={submitting}>
+          {submitting ? "Placing order…" : "Place order"}
           <span className="flex items-center gap-2 tabular-nums">
             {formatPrice(total)} <ArrowRight className="h-4 w-4" />
           </span>
